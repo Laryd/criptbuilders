@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { projectTypes, site } from "@/content/site";
+import { projectTypes, realProjects, site } from "@/content/site";
 import { container } from "@/lib/ui";
 import { BeadString } from "./BeadString";
 import { Logo } from "./Logo";
 
 const pageLinks = [
   ["/#services", "Services"],
-  ["/#work", "Work"],
+  realProjects.length > 0 ? ["/#work", "Work"] : ["/#about", "About"],
   ["/#prices", "Prices"],
   ["/#process", "Process"],
   ["/#faq", "FAQ"],

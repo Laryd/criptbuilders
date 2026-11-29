@@ -1,9 +1,21 @@
 // Everything a visitor reads lives here. Edit this file to change contact
 // details, prices, projects and copy without touching any component.
 
+// Read via globalThis: this file exports its own `process` (the project steps).
+function siteUrl() {
+  const env = globalThis.process?.env ?? {};
+  if (env.NEXT_PUBLIC_SITE_URL) return env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "https://criptbuilders.co.ke";
+}
+
 export const site = {
   name: "CriptBuilders",
-  url: "https://criptbuilders.co.ke",
+  // Used for the canonical URL, link-preview images, sitemap and schema.
+  // Until criptbuilders.co.ke is connected, this falls back to the live
+  // Vercel URL so WhatsApp and social previews still show an image.
+  // Set NEXT_PUBLIC_SITE_URL in Vercel to override.
+  url: siteUrl(),
   description:
     "CriptBuilders designs and builds websites, landing pages, business systems and apps for Kenyan businesses, schools, SACCOs and startups.",
   year: 2026,
@@ -527,6 +539,19 @@ export const audiences = [
   },
 ];
 
+// "Who builds your project" section on the home page.
+// TODO: add a photo at /public/founder.jpg and set photo: "/founder.jpg".
+export const founder = {
+  name: "Hillary",
+  role: "Founder and lead engineer",
+  photo: undefined as string | undefined,
+  paragraphs: [
+    "I'm Hillary, the engineer behind CriptBuilders. By day I lead a payroll engineering team on an HR platform used by more than 20,000 employees in 11 countries, from Kenya to the UK and the Gulf. That work is all about getting money, tax and compliance exactly right.",
+    "CriptBuilders brings the same care to Kenyan businesses, schools and SACCOs. You deal with me directly, you see a working preview from early on, and you own the code and accounts when we launch.",
+  ],
+  facts: ["Electrical and Electronics Engineering", "Nairobi"],
+};
+
 // What every client can count on. These are promises, so keep them true.
 // TODO: adjust the support period and any terms to match how you work.
 export const commitments = [
@@ -577,6 +602,8 @@ export type Project = {
 };
 
 // TODO: replace these example slots with your real projects.
+// The "Recent work" section and its nav link only appear once at least
+// one entry has example: false.
 export const projects: Project[] = [
   {
     slug: "example-school-system",
@@ -633,6 +660,8 @@ export const projects: Project[] = [
     example: true,
   },
 ];
+
+export const realProjects = projects.filter((p) => !p.example);
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);
