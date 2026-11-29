@@ -7,17 +7,19 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { Mosaic } from "@/components/Mosaic";
-import { getProject, getProjectType, projects, site } from "@/content/site";
+import { fill } from "@/content/site";
+import { findProject, findProjectType, getContent } from "@/lib/content";
 import { breadcrumbSchema } from "@/lib/schema";
 import { container, pageHeading } from "@/lib/ui";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { projects } = await getContent();
   return projects.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProject(slug);
+  const p = findProject(await getContent(), slug);
   if (!p) return {};
   return {
     title: `${p.name}: ${p.kind} for ${p.client}`,
@@ -29,24 +31,26 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 }
 
 const chapters = [
-  { key: "challenge", title: "The problem", color: "#d7262e" },
-  { key: "approach", title: "What we built", color: "#1f4fb8" },
-  { key: "outcome", title: "What changed", color: "#14915a" },
+  { key: "challenge", title: "challengeTitle", color: "#d7262e" },
+  { key: "approach", title: "approachTitle", color: "#1f4fb8" },
+  { key: "outcome", title: "outcomeTitle", color: "#14915a" },
 ] as const;
 
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
-  const p = getProject(slug);
+  const content = await getContent();
+  const { site, projects, workPage: copy } = content;
+  const p = findProject(content, slug);
   if (!p) notFound();
 
-  const service = getProjectType(p.serviceId);
+  const service = findProjectType(content, p.serviceId);
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
-  const [cover, ...gallery] = p.images ?? [];
+  const [cover, ...gallery] = p.images;
 
   return (
     <>
       <JsonLd
-        data={breadcrumbSchema([
+        data={breadcrumbSchema(site.url, [
           { name: "Home", path: "/" },
           { name: "Work", path: "/#work" },
           { name: p.name, path: `/work/${p.slug}` },
@@ -59,8 +63,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         {p.example && (
           <p className="mt-8 flex max-w-[48rem] gap-3 rounded-[20px] border-2 border-dashed border-ink/25 px-5 py-4 text-muted">
             <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-bead-blue" />
-            This is an example entry showing how a case study is laid out. Replace it with a real project in
-            src/content/site.ts.
+            {copy.exampleNotice}
           </p>
         )}
 
@@ -72,16 +75,16 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
           </div>
           <dl className="grid content-start gap-5 self-end border-t-2 border-ink pt-5 grid-cols-2 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1">
             <div>
-              <dt className="text-sm text-muted">Client</dt>
+              <dt className="text-sm text-muted">{copy.clientLabel}</dt>
               <dd className="mt-0.5 font-semibold">{p.client}</dd>
             </div>
             <div>
-              <dt className="text-sm text-muted">Year</dt>
+              <dt className="text-sm text-muted">{copy.yearLabel}</dt>
               <dd className="mt-0.5 font-semibold">{p.year}</dd>
             </div>
             {p.link && (
               <div>
-                <dt className="text-sm text-muted">Live site</dt>
+                <dt className="text-sm text-muted">{copy.linkLabel}</dt>
                 <dd className="mt-0.5">
                   <a
                     href={p.link}
@@ -115,7 +118,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         <div className="grid gap-14 lg:grid-cols-12">
           <aside className="lg:col-span-4">
             <div className="lg:sticky lg:top-28">
-              <h2 className="text-xl font-bold">Built with this project</h2>
+              <h2 className="text-xl font-bold">{copy.builtTitle}</h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {p.built.map((b) => (
                   <li key={b} className="rounded-full bg-mist px-3.5 py-1.5 font-medium">
@@ -128,7 +131,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
                   href={`/services/${service.id}`}
                   className="mt-8 inline-flex items-center gap-1.5 font-semibold underline decoration-ink/25 hover:decoration-ink"
                 >
-                  More about our {service.label.toLowerCase()} service
+                  {fill(copy.serviceLink, service.label.toLowerCase())}
                   <ArrowRight aria-hidden className="size-4" />
                 </Link>
               )}
@@ -139,7 +142,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
               <article key={c.key} className="grid gap-4 sm:grid-cols-[3.25rem_1fr]">
                 <span aria-hidden className="mt-1.5 size-9 rounded-full" style={{ background: c.color }} />
                 <div>
-                  <h2 className="headline text-[clamp(1.9rem,3.2vw,2.6rem)]">{c.title}</h2>
+                  <h2 className="headline text-[clamp(1.9rem,3.2vw,2.6rem)]">{copy[c.title]}</h2>
                   <p className="mt-4 max-w-[40rem] text-lg leading-relaxed">{p[c.key]}</p>
                 </div>
               </article>
@@ -159,9 +162,12 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       </section>
 
       <CtaBand
-        title="Want something like this?"
-        body={`Tell us about your ${service ? service.label.toLowerCase() : "project"} and we’ll send a written quote.`}
+        title={copy.ctaTitle}
+        body={fill(copy.ctaBody, service ? service.label.toLowerCase() : "project")}
         message={`Hi ${site.name}, I saw your ${p.kind.toLowerCase()} work and I'd like something similar.`}
+        whatsapp={site.contact.whatsapp}
+        ctaLabel={content.nav.headerCta}
+        quoteLabel={content.servicePage.quoteCta}
       />
 
       {next && next.slug !== p.slug && (
@@ -171,7 +177,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             className="group flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-6"
           >
             <span>
-              <span className="block text-muted">Next project</span>
+              <span className="block text-muted">{copy.nextLabel}</span>
               <span className="headline mt-1 block text-[clamp(1.8rem,3vw,2.4rem)]">
                 {next.name} <span className="text-muted">· {next.kind}</span>
               </span>

@@ -1,5 +1,6 @@
-// Everything a visitor reads lives here. Edit this file to change contact
-// details, prices, projects and copy without touching any component.
+// Default content for every section of the site. The admin panel (/admin)
+// stores edited copies in MongoDB; these values are used until a section is
+// saved there, and as the shape the admin editor and validator follow.
 
 export const site = {
   name: "CriptBuilders",
@@ -20,12 +21,18 @@ export const site = {
 
 export type Faq = { q: string; a: string };
 
+export type LocalPrice = { currency: string; countries: string; amount: number };
+
 export type ProjectType = {
   id: string;
   label: string;
   scope: string[];
   timeline: string;
-  fromPrice: number;
+  fromPrice: number; // in KES, converted for visitors elsewhere
+  // Fixed prices for other places, used instead of converting fromPrice.
+  // countries: country codes such as "US, CA" (empty = everywhere that uses
+  // this currency). The most specific match wins.
+  localPrices: LocalPrice[];
   // Service page (/services/[id]) copy.
   page: {
     title: string; // <title> and search result headline
@@ -53,6 +60,7 @@ export const projectTypes: ProjectType[] = [
     ],
     timeline: "2 to 3 weeks",
     fromPrice: 35000,
+    localPrices: [],
     page: {
       title: "Business website design in Kenya",
       headline: "A business website that gets you calls and WhatsApp messages",
@@ -118,6 +126,7 @@ export const projectTypes: ProjectType[] = [
     ],
     timeline: "5 to 7 days",
     fromPrice: 15000,
+    localPrices: [],
     page: {
       title: "Landing page design in Kenya",
       headline: "One page, one offer, more enquiries from your ads",
@@ -150,7 +159,7 @@ export const projectTypes: ProjectType[] = [
       faqs: [
         {
           q: "Can it take payments?",
-          a: "Yes. We can add M-Pesa or card payment for tickets, deposits or simple products.",
+          a: "Yes. We can add M-Pesa, card, PayPal or bank payments for tickets, deposits or simple products.",
         },
         {
           q: "Do you run the ads too?",
@@ -164,20 +173,21 @@ export const projectTypes: ProjectType[] = [
     label: "Online shop",
     scope: [
       "Product catalogue with categories and search",
-      "Cart and checkout with M-Pesa payments",
+      "Checkout with M-Pesa, cards, PayPal and more",
       "Orders dashboard and stock levels",
       "Delivery fees by location",
     ],
     timeline: "4 to 6 weeks",
     fromPrice: 80000,
+    localPrices: [],
     page: {
-      title: "E-commerce website with M-Pesa in Kenya",
-      headline: "An online shop that takes M-Pesa and keeps your orders in one place",
+      title: "E-commerce website with M-Pesa and card payments",
+      headline: "An online shop that takes every way your customers pay",
       intro:
-        "Stop taking orders across DMs, screenshots and phone calls. Customers browse, add to cart and pay on M-Pesa, and every order lands in one dashboard.",
+        "Stop taking orders across DMs, screenshots and phone calls. Customers browse, add to cart and pay by M-Pesa, card or PayPal, and every order lands in one dashboard.",
       fixes: [
         "Orders get lost in WhatsApp and Instagram DMs",
-        "You confirm M-Pesa payments by checking messages one by one",
+        "You confirm payments by checking M-Pesa messages and bank alerts one by one",
         "Customers keep asking what's in stock and what delivery costs",
       ],
       features: [
@@ -186,8 +196,8 @@ export const projectTypes: ProjectType[] = [
           body: "Products with photos, sizes and variants, organised into categories customers can search.",
         },
         {
-          title: "M-Pesa checkout",
-          body: "Customers pay with an STK push on their phone and the order is marked paid automatically.",
+          title: "Checkout for every customer",
+          body: "M-Pesa STK push, Airtel Money, Visa and Mastercard, PayPal and bank transfer, with each order marked paid automatically.",
         },
         {
           title: "Orders dashboard",
@@ -205,12 +215,12 @@ export const projectTypes: ProjectType[] = [
       forWho: ["Fashion, beauty and electronics shops", "Wholesalers and distributors", "Instagram and TikTok sellers", "Farm and food businesses"],
       faqs: [
         {
-          q: "Do I need a Paybill or Till number?",
-          a: "Yes, a Paybill or Buy Goods Till in your business name. We help you apply for M-Pesa API access and connect it.",
+          q: "What do I need to take payments?",
+          a: "For M-Pesa, a Paybill or Till in your business name. For cards and PayPal, a merchant account with a provider such as Stripe, Paystack, Flutterwave or PayPal. We help you apply and connect each one.",
         },
         {
-          q: "Can it also take card payments?",
-          a: "Yes. We can add card payments through a local payment provider alongside M-Pesa.",
+          q: "Can customers abroad buy from me?",
+          a: "Yes. Card and PayPal payments work for international customers, and prices can show in their own currency.",
         },
       ],
     },
@@ -220,19 +230,20 @@ export const projectTypes: ProjectType[] = [
     label: "School system",
     scope: [
       "Admissions and student records",
-      "Fee billing, balances and M-Pesa payments",
+      "Fee billing and balances, paid by M-Pesa, card or bank",
       "Exam results and report forms",
       "Parent portal and SMS notices",
     ],
     timeline: "6 to 10 weeks",
     fromPrice: 150000,
+    localPrices: [],
     page: {
       title: "School management system in Kenya",
-      headline: "A school system for fees, results and parents, with M-Pesa built in",
+      headline: "A school system for fees, results and parents, with online payments built in",
       intro:
         "Fee balances in a spreadsheet, report forms typed one by one, parents calling to ask what they owe. We build a school system that keeps records, fees and results in one place.",
       fixes: [
-        "The bursar reconciles M-Pesa fee payments by hand",
+        "The bursar reconciles fee payments by hand",
         "Report forms take days to compile at the end of each term",
         "Parents call the office to ask about balances and results",
         "Student records live in files, books and different spreadsheets",
@@ -243,8 +254,8 @@ export const projectTypes: ProjectType[] = [
           body: "Admit students, assign classes and streams, and keep every record in one searchable place.",
         },
         {
-          title: "Fees and M-Pesa",
-          body: "Bill by term, record bursaries, and let parents pay by M-Pesa with balances updated automatically.",
+          title: "Fees and online payments",
+          body: "Bill by term, record bursaries, and let parents pay by M-Pesa, card or bank transfer with balances updated automatically.",
         },
         {
           title: "Exams and report forms",
@@ -280,13 +291,14 @@ export const projectTypes: ProjectType[] = [
     id: "pos-inventory",
     label: "POS and inventory",
     scope: [
-      "Point of sale with receipts and M-Pesa",
+      "Point of sale with receipts, cash, card and M-Pesa",
       "Stock in, stock out and low-stock alerts",
       "Multiple branches and staff accounts",
       "Daily sales and profit reports",
     ],
     timeline: "4 to 8 weeks",
     fromPrice: 120000,
+    localPrices: [],
     page: {
       title: "POS and inventory system in Kenya",
       headline: "A POS and stock system that shows what you sold and what you made",
@@ -295,13 +307,13 @@ export const projectTypes: ProjectType[] = [
       fixes: [
         "You only find out stock is missing during a manual count",
         "You can't see sales from a branch unless you're there",
-        "Cash and M-Pesa takings don't match what was sold",
+        "Cash, card and M-Pesa takings don't match what was sold",
         "You don't know which products actually make you money",
       ],
       features: [
         {
           title: "Fast checkout",
-          body: "Sell with a barcode scanner or by search, take cash or M-Pesa, and print or send receipts.",
+          body: "Sell with a barcode scanner or by search, take cash, card or M-Pesa, and print or send receipts.",
         },
         {
           title: "Stock control",
@@ -340,6 +352,7 @@ export const projectTypes: ProjectType[] = [
     ],
     timeline: "8 to 12 weeks",
     fromPrice: 200000,
+    localPrices: [],
     page: {
       title: "SACCO and chama management system in Kenya",
       headline: "A member system for contributions, loans and statements",
@@ -357,8 +370,8 @@ export const projectTypes: ProjectType[] = [
           body: "Registration, next of kin, documents and status for every member.",
         },
         {
-          title: "Contributions by M-Pesa",
-          body: "Members pay to your Paybill and their account is credited automatically.",
+          title: "Contributions paid any way",
+          body: "Members pay by M-Pesa, bank transfer or card and their account is credited automatically.",
         },
         {
           title: "Loans",
@@ -397,6 +410,7 @@ export const projectTypes: ProjectType[] = [
     ],
     timeline: "6 to 12 weeks",
     fromPrice: 250000,
+    localPrices: [],
     page: {
       title: "Mobile and web app development in Kenya",
       headline: "From idea to an app people can download and use",
@@ -422,7 +436,7 @@ export const projectTypes: ProjectType[] = [
         },
         {
           title: "Payments and notifications",
-          body: "M-Pesa, cards, SMS and push notifications where your app needs them.",
+          body: "M-Pesa, cards, PayPal, SMS and push notifications where your app needs them.",
         },
         {
           title: "Published for you",
@@ -444,15 +458,11 @@ export const projectTypes: ProjectType[] = [
   },
 ];
 
-export function getProjectType(id: string) {
-  return projectTypes.find((p) => p.id === id);
-}
-
 export type Service = {
   title: string;
   summary: string;
   items: string[];
-  pages?: string[]; // ids of related service pages
+  pages: string[]; // ids of related service pages
 };
 
 export const services: Service[] = [
@@ -482,8 +492,8 @@ export const services: Service[] = [
   },
   {
     title: "Online shops",
-    summary: "Sell online and get paid on M-Pesa, with orders in one place.",
-    items: ["Product catalogues", "M-Pesa checkout", "Order tracking"],
+    summary: "Sell online and get paid by M-Pesa, card or PayPal, with orders in one place.",
+    items: ["Product catalogues", "M-Pesa, card and PayPal checkout", "Order tracking"],
     pages: ["online-shop"],
   },
   {
@@ -494,13 +504,15 @@ export const services: Service[] = [
   },
   {
     title: "Integrations",
-    summary: "Connect your system to the tools Kenyans already use.",
-    items: ["M-Pesa Daraja payments", "Bulk SMS", "WhatsApp and email alerts"],
+    summary: "Connect your system to the payment and messaging tools your customers already use.",
+    items: ["M-Pesa and Airtel Money", "Stripe, Paystack, Flutterwave and PayPal", "Bulk SMS", "WhatsApp and email alerts"],
+    pages: [],
   },
   {
     title: "Hosting and support",
     summary: "We keep it online, backed up and up to date after launch.",
     items: ["Domains and hosting", "Backups and security updates", "Fixes and new features"],
+    pages: [],
   },
 ];
 
@@ -540,7 +552,7 @@ export const commitments = [
   },
   {
     title: "Pay in milestones",
-    body: "A deposit to start, then payments as agreed stages are delivered. M-Pesa or bank transfer.",
+    body: "A deposit to start, then payments as agreed stages are delivered. Pay by M-Pesa, card, PayPal or bank transfer.",
   },
   {
     title: "See it as it's built",
@@ -568,9 +580,9 @@ export type Project = {
   approach: string;
   outcome: string;
   built: string[];
-  link?: string;
+  link: string; // live site URL, leave empty if none
   // Screenshots in /public/work, e.g. { src: "/work/school-1.png", alt: "Fees dashboard" }
-  images?: { src: string; alt: string; width: number; height: number }[];
+  images: { src: string; alt: string; width: number; height: number }[];
   // Set to false once this entry describes a real project.
   // Example entries are hidden from search engines and the sitemap.
   example: boolean;
@@ -594,6 +606,8 @@ export const projects: Project[] = [
     outcome:
       "What is different now, in the client's terms. Only use numbers the client has confirmed, such as hours saved per term or share of fees paid by M-Pesa.",
     built: ["Fees and M-Pesa", "Results and report forms", "Parent SMS"],
+    link: "",
+    images: [],
     example: true,
   },
   {
@@ -612,6 +626,8 @@ export const projects: Project[] = [
     outcome:
       "What happened after launch: enquiries on WhatsApp, appearing on Google Maps, a quote from the client.",
     built: ["6-page website", "WhatsApp enquiries", "Google Business Profile"],
+    link: "",
+    images: [],
     example: true,
   },
   {
@@ -630,13 +646,11 @@ export const projects: Project[] = [
     outcome:
       "What the owner can see now that they couldn't before, and how the daily close has changed.",
     built: ["POS with receipts", "Stock alerts", "Daily sales reports"],
+    link: "",
+    images: [],
     example: true,
   },
 ];
-
-export function getProject(slug: string) {
-  return projects.find((p) => p.slug === slug);
-}
 
 export const process = [
   {
@@ -671,14 +685,18 @@ export const stack = [
   "React Native",
   "PostgreSQL",
   "MySQL",
+  "MongoDB",
   "M-Pesa Daraja API",
+  "Stripe",
+  "Paystack",
+  "PayPal",
   "WordPress",
 ];
 
 export const faqs: Faq[] = [
   {
     q: "How much does a website cost?",
-    a: "A landing page starts from KES 15,000 and a business website from KES 35,000. Systems cost more because they do more. Send us what you need and we'll give you a written quote.",
+    a: "A landing page starts from {{price:landing-page}} and a business website from {{price:business-website}}. Systems cost more because they do more. Send us what you need and we'll give you a written quote.",
   },
   {
     q: "How long will my project take?",
@@ -686,7 +704,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "How do I pay?",
-    a: "By M-Pesa or bank transfer. Payment is split into milestones that are agreed in your quote.",
+    a: "Whichever suits you: M-Pesa, Airtel Money, Visa or Mastercard, PayPal, or a local or international bank transfer. Payment is split into milestones agreed in your quote.",
   },
   {
     q: "Can I update the website myself?",
@@ -702,14 +720,224 @@ export const faqs: Faq[] = [
   },
 ];
 
+
+// Budget ranges in the quote form, in KES. They are shown converted to the
+// visitor's currency. Use 0 for "no limit" on either side.
 export const budgets = [
-  "Below KES 30,000",
-  "KES 30,000 to 80,000",
-  "KES 80,000 to 200,000",
-  "Above KES 200,000",
-  "Not sure yet",
+  { min: 0, max: 30000 },
+  { min: 30000, max: 80000 },
+  { min: 80000, max: 200000 },
+  { min: 200000, max: 0 },
 ];
+
+export const payments = {
+  title: "Ways to pay",
+  intro: "Pay in milestones, in whichever way suits you.",
+  methods: [
+    { name: "M-Pesa", detail: "Paybill or Till" },
+    { name: "Airtel Money", detail: "Mobile money" },
+    { name: "Visa and Mastercard", detail: "Debit and credit cards" },
+    { name: "PayPal", detail: "For clients abroad" },
+    { name: "Bank transfer", detail: "Local or international (SWIFT)" },
+    { name: "Wise", detail: "Low-fee international transfers" },
+  ],
+};
+
+export const currency = {
+  // Currencies offered in the currency picker. The visitor's local currency
+  // is detected from their location and added even if it isn't listed.
+  offered: ["KES", "USD", "EUR", "GBP", "UGX", "TZS", "RWF", "NGN", "ZAR", "GHS", "AED", "INR", "CAD", "AUD"],
+  // Used when a visitor's location can't be matched to a currency.
+  fallback: "USD",
+  note: "Prices are set in KES and converted at today's exchange rate. Your written quote confirms the final amount and currency.",
+};
+
+export const nav = {
+  links: [
+    { href: "/#services", label: "Services" },
+    { href: "/#work", label: "Work" },
+    { href: "/#prices", label: "Prices" },
+    { href: "/#process", label: "Process" },
+    { href: "/#faq", label: "FAQ" },
+    { href: "/#contact", label: "Contact" },
+  ],
+  headerCta: "WhatsApp us",
+  floatLabel: "WhatsApp",
+  greeting: "Hi CriptBuilders, I'd like to talk about a project.",
+  footerServicesTitle: "What we build",
+  footerSiteTitle: "Site",
+  footerContactTitle: "Contact",
+  copyright: "All rights reserved.",
+};
+
+// Copy for the home page sections. Lists such as services and FAQs live in
+// their own sections.
+export const home = {
+  hero: {
+    headline: "Websites, systems and apps for Kenyan businesses",
+    intro:
+      "We design and build websites, landing pages, school and business systems, and mobile apps, with M-Pesa, card and online payments built in where you need them.",
+    pickerLabel: "What do you want built?",
+    primaryCta: "Get a quote",
+    secondaryCta: "See all prices",
+    timelineLabel: "Timeline",
+    priceLabel: "Starts from",
+    askCta: "Ask about this on WhatsApp",
+    includesLink: "What a {label} includes",
+  },
+  services: {
+    title: "What we build",
+    intro: "The website your customers see, and the system your team works in behind it.",
+    pageLink: "{label}: what's included",
+  },
+  audiences: { title: "Who we build for" },
+  work: {
+    title: "Recent work",
+    intro: "A few of the websites and systems we have built, and what changed for the client.",
+    exampleBadge: "Example entry",
+    readMore: "Read the case study",
+  },
+  commitments: {
+    title: "What you can count on",
+    intro: "Hiring a developer shouldn't feel like a gamble. This is how every project works with us.",
+  },
+  prices: {
+    title: "Starting prices",
+    intro:
+      "Every project gets a written quote before work starts. These are where prices begin; yours depends on what you need.",
+    fromLabel: "from",
+  },
+  process: { title: "How a project runs", stackTitle: "Tools we build with" },
+  faq: { title: "Questions clients ask" },
+  contact: {
+    title: "Tell us what you're building",
+    intro: "Fill this in and WhatsApp opens with your message ready. Or reach us directly.",
+  },
+  form: {
+    nameLabel: "Your name",
+    nameError: "Add your name so we know who we're talking to.",
+    projectLabel: "What do you need?",
+    otherOption: "Something else",
+    budgetLabel: "Budget",
+    unsureBudget: "Not sure yet",
+    budgetBelow: "Below",
+    budgetTo: "to",
+    budgetAbove: "Above",
+    detailsLabel: "Tell us about it",
+    detailsOptional: "(optional)",
+    detailsPlaceholder: "e.g. We're a school with 600 students and want parents to pay fees online.",
+    submit: "Send on WhatsApp",
+    submitNote: "Opens WhatsApp with your message ready to send.",
+  },
+};
+
+// Headings on each service page. {label} is replaced with the service name.
+export const servicePage = {
+  askCta: "Ask on WhatsApp",
+  quoteCta: "Request a quote",
+  priceLabel: "Starts from",
+  timelineLabel: "Timeline",
+  quoteNote: "Your written quote fixes the final scope and price before any work starts.",
+  fixesTitle: "Sound familiar?",
+  featuresTitle: "What you get",
+  forWhoPrefix: "Built for",
+  howTitle: "How we'll work together",
+  relatedTitle: "{label} projects we've built",
+  faqTitle: "Common questions",
+  ctaTitle: "Let's talk about your {label}",
+  ctaBody: "Tell us what you need on WhatsApp. We'll reply with questions or a written quote.",
+  othersTitle: "Other things we build",
+  othersFrom: "from",
+};
+
+export const workPage = {
+  exampleNotice:
+    "This is an example entry showing how a case study is laid out. Replace it with a real project in the admin panel.",
+  clientLabel: "Client",
+  yearLabel: "Year",
+  linkLabel: "Live site",
+  builtTitle: "Built with this project",
+  serviceLink: "More about our {label} service",
+  challengeTitle: "The problem",
+  approachTitle: "What we built",
+  outcomeTitle: "What changed",
+  ctaTitle: "Want something like this?",
+  ctaBody: "Tell us about your {label} and we'll send a written quote.",
+  nextLabel: "Next project",
+};
+
+export const notFound = {
+  headline: "This page came off the string",
+  intro: "The link may be old or mistyped. Here is where you can go instead.",
+  cta: "Back to the home page",
+};
+
+// Every editable section. Keys are the section ids used in MongoDB and the
+// admin URLs (/admin/<key>).
+export const defaults = {
+  site,
+  nav,
+  home,
+  projectTypes,
+  services,
+  audiences,
+  commitments,
+  projects,
+  process,
+  stack,
+  faqs,
+  payments,
+  budgets,
+  currency,
+  servicePage,
+  workPage,
+  notFound,
+};
+
+export type Content = typeof defaults;
+export type SectionKey = keyof Content;
+
+export const sectionInfo: Record<SectionKey, { title: string; hint: string }> = {
+  site: { title: "Business details", hint: "Name, description, web address and contact details." },
+  nav: { title: "Header and footer", hint: "Menu links, buttons and footer headings." },
+  home: { title: "Home page copy", hint: "Headlines and intros for each home page section, and the quote form." },
+  projectTypes: { title: "Services and prices", hint: "Each service, its starting price in KES, fixed prices for other countries or currencies, timeline and service page." },
+  services: { title: "What we build", hint: "The service groups listed on the home page." },
+  audiences: { title: "Who we build for", hint: "The audiences band on the home page." },
+  commitments: { title: "Commitments", hint: "What every client can count on." },
+  projects: { title: "Work and case studies", hint: "Projects on the home page and their case study pages." },
+  process: { title: "Process", hint: "The steps of a project." },
+  stack: { title: "Tools", hint: "Technologies listed under the process." },
+  faqs: { title: "Home page FAQs", hint: "Write {{price:landing-page}} for a service's starting price, or {{price:15000}} for a KES amount, shown in the visitor's currency." },
+  payments: { title: "Payment methods", hint: "Ways clients can pay, shown under the prices." },
+  budgets: { title: "Quote form budgets", hint: "Budget ranges in KES. 0 means no limit." },
+  currency: { title: "Currency", hint: "Currencies offered, the fallback, and the conversion note." },
+  servicePage: { title: "Service page headings", hint: "Shared headings on every service page. {label} is the service name." },
+  workPage: { title: "Case study headings", hint: "Shared headings on every case study page. {label} is the service name." },
+  notFound: { title: "Page not found", hint: "The 404 page." },
+};
+
+// Shapes for new list items where the defaults have none to copy from.
+// Paths use * for any list position.
+export const itemTemplates: Record<string, unknown> = {
+  "projects.*.images": { src: "", alt: "", width: 1200, height: 800 },
+  "projectTypes.*.localPrices": { currency: "USD", countries: "", amount: 0 },
+  "services.*.pages": "",
+};
 
 export function formatKes(amount: number) {
   return `KES ${amount.toLocaleString("en-KE")}`;
+}
+
+// Turns {{price:15000}} tokens into KES text for places that can't convert
+// (metadata, structured data).
+export function kesText(text: string, types: ProjectType[]) {
+  return text.replace(/\{\{price:([\w-]+)\}\}/g, (token, ref: string) => {
+    const kes = /^\d+$/.test(ref) ? Number(ref) : types.find((t) => t.id === ref)?.fromPrice;
+    return kes === undefined ? token : formatKes(kes);
+  });
+}
+
+export function fill(template: string, label: string) {
+  return template.replace(/\{label\}/g, label);
 }

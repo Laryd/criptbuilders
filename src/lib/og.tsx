@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { getAssetBytes, getBrand } from "./brand";
 import { beadColors, mosaics } from "@/components/beads";
 
 // Share images (1200 x 630) in the Beadwork style: ink panel, headline on the
@@ -8,7 +9,6 @@ import { beadColors, mosaics } from "@/components/beads";
 // src/assets (Bricolage Grotesque and Figtree, SIL Open Font License).
 export const ogSize = { width: 1200, height: 630 };
 
-const strand = ["#d7262e", "#f2842b", "#f5c400", "#14915a", "#1f4fb8", "#ffffff"];
 
 async function fonts() {
   const dir = join(process.cwd(), "src/assets");
@@ -23,6 +23,10 @@ async function fonts() {
 }
 
 export async function renderOg({ title, sub, mosaicId, tag }: { title: string; sub: string; mosaicId: string; tag?: string }) {
+  const [{ body, contentType }, brand] = await Promise.all([getAssetBytes("logoLight"), getBrand()]);
+  const logo = `data:${contentType};base64,${Buffer.from(body).toString("base64")}`;
+  const logoHeight = 48;
+  const logoWidth = Math.round((logoHeight * brand.logoLight.width) / brand.logoLight.height);
   const rows = mosaics[mosaicId] ?? mosaics["business-website"];
   const bead = 34;
 
@@ -30,29 +34,15 @@ export async function renderOg({ title, sub, mosaicId, tag }: { title: string; s
     (
       <div style={{ display: "flex", width: "100%", height: "100%", background: "#141414", padding: 64, fontFamily: "Figtree" }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, paddingRight: 48 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", width: 36, gap: 3 }}>
-              {Array.from({ length: 9 }, (_, i) => (
-                <div
-                  key={i}
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: 10,
-                    background: i % 2 === 0 ? strand[Math.floor(i / 2) % 5] : "#ffffff",
-                  }}
-                />
-              ))}
-            </div>
-            <div style={{ fontFamily: "Bricolage", fontSize: 32, color: "#ffffff", letterSpacing: -1 }}>CriptBuilders</div>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse needs a plain img */}
+          <img src={logo} alt="" width={logoWidth} height={logoHeight} />
 
           <div
             style={{
               display: "flex",
               marginTop: "auto",
               fontFamily: "Bricolage",
-              fontSize: title.length > 48 ? 62 : 72,
+              fontSize: title.length > 60 ? 50 : title.length > 34 ? 58 : 72,
               lineHeight: 1,
               letterSpacing: -2.5,
               color: "#ffffff",
@@ -60,7 +50,9 @@ export async function renderOg({ title, sub, mosaicId, tag }: { title: string; s
           >
             {title}
           </div>
-          <div style={{ display: "flex", marginTop: 24, fontSize: 28, lineHeight: 1.35, color: "#b9bcc4" }}>{sub}</div>
+          <div style={{ display: "flex", marginTop: 24, fontSize: 26, lineHeight: 1.35, color: "#b9bcc4" }}>
+            {sub.length > 120 ? `${sub.slice(0, 117).replace(/\s+\S*$/, "")}…` : sub}
+          </div>
           {tag && (
             <div style={{ display: "flex", marginTop: 32 }}>
               <div

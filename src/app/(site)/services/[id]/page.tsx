@@ -6,21 +6,25 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaBand } from "@/components/CtaBand";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd } from "@/components/JsonLd";
+import { Price, WhatsAppLink } from "@/components/Money";
 import { Mosaic } from "@/components/Mosaic";
-import { commitments, formatKes, getProjectType, process, projects, projectTypes, site } from "@/content/site";
+import { fill, formatKes } from "@/content/site";
+import { findProjectType, getContent } from "@/lib/content";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { beadCycle, btnPrimary, btnSecondary, container, pageHeading, sectionHeading } from "@/lib/ui";
-import { whatsappUrl } from "@/lib/whatsapp";
 
 const stepColors = ["#d7262e", "#f2842b", "#f5c400", "#14915a", "#1f4fb8"];
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { projectTypes } = await getContent();
   return projectTypes.map((p) => ({ id: p.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/services/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const p = getProjectType(id);
+  const content = await getContent();
+  const { site } = content;
+  const p = findProjectType(content, id);
   if (!p) return {};
   const description = `${p.page.intro.split(". ")[0]}. From ${formatKes(p.fromPrice)}, ready in ${p.timeline}.`;
   return {
@@ -38,19 +42,22 @@ function joinList(items: string[]) {
 
 export default async function ServicePage({ params }: PageProps<"/services/[id]">) {
   const { id } = await params;
-  const p = getProjectType(id);
+  const content = await getContent();
+  const { site, servicePage: copy, projects, projectTypes, process, commitments } = content;
+  const p = findProjectType(content, id);
   if (!p) notFound();
 
-  const message = `Hi ${site.name}, I'd like a quote for a ${p.label.toLowerCase()}. I saw it starts from ${formatKes(p.fromPrice)}.`;
+  const whatsapp = site.contact.whatsapp;
+  const message = `Hi ${site.name}, I'd like a quote for a ${p.label.toLowerCase()}. I saw it starts from {{price:${p.id}}}.`;
   const related = projects.filter((w) => w.serviceId === p.id && !w.example);
   const others = projectTypes.filter((o) => o.id !== p.id);
 
   return (
     <>
-      <JsonLd data={serviceSchema(p)} />
-      <JsonLd data={faqSchema(p.page.faqs)} />
+      <JsonLd data={serviceSchema(site, p)} />
+      <JsonLd data={faqSchema(p.page.faqs, projectTypes)} />
       <JsonLd
-        data={breadcrumbSchema([
+        data={breadcrumbSchema(site.url, [
           { name: "Home", path: "/" },
           { name: p.label, path: `/services/${p.id}` },
         ])}
@@ -64,12 +71,12 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
             <h1 className={pageHeading}>{p.page.headline}</h1>
             <p className="mt-6 max-w-[38rem] text-lg leading-relaxed text-muted sm:text-xl">{p.page.intro}</p>
             <div className="mt-10 flex flex-wrap gap-3">
-              <a href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer" className={btnPrimary}>
+              <WhatsAppLink number={whatsapp} message={message} className={btnPrimary}>
                 <MessageCircle aria-hidden className="size-5" />
-                Ask on WhatsApp
-              </a>
+                {copy.askCta}
+              </WhatsAppLink>
               <Link href="/#contact" className={btnSecondary}>
-                Request a quote
+                {copy.quoteCta}
               </Link>
             </div>
           </div>
@@ -80,16 +87,18 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
             </div>
             <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-white/15 pt-5">
               <div>
-                <dt className="text-sm text-night-text">Starts from</dt>
-                <dd className="headline mt-1 text-[clamp(1.4rem,6vw,1.75rem)] whitespace-nowrap text-bead-yellow">{formatKes(p.fromPrice)}</dd>
+                <dt className="text-sm text-night-text">{copy.priceLabel}</dt>
+                <dd className="headline mt-1 text-[clamp(1.4rem,6vw,1.75rem)] whitespace-nowrap text-bead-yellow">
+                  <Price kes={p.fromPrice} localPrices={p.localPrices} />
+                </dd>
               </div>
               <div>
-                <dt className="text-sm text-night-text">Timeline</dt>
+                <dt className="text-sm text-night-text">{copy.timelineLabel}</dt>
                 <dd className="mt-1 text-lg font-semibold">{p.timeline}</dd>
               </div>
             </dl>
             <p className="mt-5 text-[0.95rem] leading-relaxed text-night-text">
-              Your written quote fixes the final scope and price before any work starts.
+              {copy.quoteNote}
             </p>
           </aside>
         </div>
@@ -99,7 +108,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
       <section aria-labelledby="fixes-title" className="bg-bead-blue py-20 text-white lg:py-24">
         <div className={`${container} on-dark grid gap-10 lg:grid-cols-12`}>
           <h2 id="fixes-title" className={`${sectionHeading} lg:col-span-4`}>
-            Sound familiar?
+            {copy.fixesTitle}
           </h2>
           <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:col-span-8">
             {p.page.fixes.map((f, i) => (
@@ -122,11 +131,13 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-28">
               <h2 id="features-title" className={sectionHeading}>
-                What you get
+                {copy.featuresTitle}
               </h2>
-              <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-muted">
-                Built for {joinList(p.page.forWho)}.
-              </p>
+              {p.page.forWho.length > 0 && (
+                <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-muted">
+                  {copy.forWhoPrefix} {joinList(p.page.forWho)}.
+                </p>
+              )}
             </div>
           </div>
           <div className="lg:col-span-8">
@@ -150,7 +161,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
       <section aria-labelledby="how-title" className="bg-ink py-20 text-white lg:py-24">
         <div className={`${container} on-dark`}>
           <h2 id="how-title" className={sectionHeading}>
-            How we&rsquo;ll work together
+            {copy.howTitle}
           </h2>
           <ol className="mt-12 grid gap-y-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-8">
             {process.map((step, i) => (
@@ -185,7 +196,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
         <section aria-labelledby="related-title" className="pt-20 lg:pt-28">
           <div className={container}>
             <h2 id="related-title" className={sectionHeading}>
-              {p.label} projects we&rsquo;ve built
+              {fill(copy.relatedTitle, p.label)}
             </h2>
             <ul className="mt-10 grid gap-5 md:grid-cols-3">
               {related.map((w) => (
@@ -208,7 +219,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
       <section aria-labelledby="faq-title" className="py-20 lg:py-28">
         <div className={`${container} grid gap-10 lg:grid-cols-12`}>
           <h2 id="faq-title" className={`${sectionHeading} lg:col-span-4`}>
-            Common questions
+            {copy.faqTitle}
           </h2>
           <div className="lg:col-span-8">
             <FaqList items={p.page.faqs} />
@@ -217,16 +228,19 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
       </section>
 
       <CtaBand
-        title={`Let’s talk about your ${p.label.toLowerCase()}`}
-        body="Tell us what you need on WhatsApp. We’ll reply with questions or a written quote."
+        title={fill(copy.ctaTitle, p.label.toLowerCase())}
+        body={fill(copy.ctaBody, p.label.toLowerCase())}
         message={message}
+        whatsapp={whatsapp}
+        ctaLabel={content.nav.headerCta}
+        quoteLabel={copy.quoteCta}
       />
 
       {/* Other services */}
       <nav aria-labelledby="others-title" className="pb-20 lg:pb-28">
         <div className={container}>
           <h2 id="others-title" className="text-2xl font-bold tracking-tight">
-            Other things we build
+            {copy.othersTitle}
           </h2>
           <ul className="mt-6 flex flex-wrap gap-2">
             {others.map((o) => (
@@ -236,7 +250,9 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
                   className="inline-flex items-center gap-2 rounded-full border-2 border-ink/15 px-4 py-2 font-semibold transition-colors duration-150 hover:border-ink"
                 >
                   {o.label}
-                  <span className="font-normal text-muted">from {formatKes(o.fromPrice)}</span>
+                  <span className="font-normal text-muted">
+                    {copy.othersFrom} <Price kes={o.fromPrice} localPrices={o.localPrices} />
+                  </span>
                   <ArrowRight aria-hidden className="size-4" />
                 </Link>
               </li>

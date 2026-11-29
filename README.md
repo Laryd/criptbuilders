@@ -34,3 +34,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Content admin
+
+Every section of the site is editable at `/admin`. Copy `.env.example` to `.env.local` and set `MONGODB_URI` and `ADMIN_PASSWORD`.
+Saved sections live in the `sections` collection; unsaved ones use the defaults in `src/content/site.ts`.
+
+## Prices and currency
+
+- Prices are set in KES. Visitors see them in their local currency, detected from the host's IP country header (Vercel or Cloudflare) or their browser language, and can switch in the header.
+- Each service can have fixed local prices (Services and prices → Local prices), by currency and optionally by country. These replace the converted price.
+- Exchange rates come from ExchangeRate-API and refresh daily.

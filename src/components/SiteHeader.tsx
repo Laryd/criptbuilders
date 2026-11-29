@@ -3,26 +3,30 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, MessageCircle, X } from "lucide-react";
-import { whatsappUrl } from "@/lib/whatsapp";
+import type { Content } from "@/content/site";
+import type { BrandImage } from "@/lib/brand";
 import { Logo } from "./Logo";
+import { CurrencySelect, WhatsAppLink } from "./Money";
 
-const links = [
-  { href: "/#services", label: "Services" },
-  { href: "/#work", label: "Work" },
-  { href: "/#prices", label: "Prices" },
-  { href: "/#process", label: "Process" },
-  { href: "/#faq", label: "FAQ" },
-  { href: "/#contact", label: "Contact" },
-];
-
-export function SiteHeader() {
+export function SiteHeader({
+  name,
+  logo,
+  whatsapp,
+  nav,
+}: {
+  name: string;
+  logo: BrandImage;
+  whatsapp: string;
+  nav: Content["nav"];
+}) {
   const [open, setOpen] = useState(false);
+  const links = nav.links;
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="CriptBuilders home" className="shrink-0">
-          <Logo />
+        <Link href="/" aria-label={`${name} home`} className="shrink-0">
+          <Logo image={logo} name={name} priority className="h-8 w-auto sm:h-10" />
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -38,15 +42,15 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a
-            href={whatsappUrl("Hi CriptBuilders, I'd like to talk about a project.")}
-            target="_blank"
-            rel="noopener noreferrer"
+          <CurrencySelect />
+          <WhatsAppLink
+            number={whatsapp}
+            message={nav.greeting}
             className="hidden items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-ink-2 sm:flex"
           >
             <MessageCircle aria-hidden className="size-4" />
-            WhatsApp us
-          </a>
+            {nav.headerCta}
+          </WhatsAppLink>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}

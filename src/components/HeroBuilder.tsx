@@ -3,9 +3,10 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { formatKes, projectTypes, site } from "@/content/site";
-import { whatsappUrl } from "@/lib/whatsapp";
+import { fill, type Content, type ProjectType } from "@/content/site";
+import { useMoney } from "./CurrencyProvider";
 import { Mosaic } from "./Mosaic";
+import { WhatsAppLink } from "./Money";
 
 const PARAM = "project";
 const CHANGE_EVENT = "projectchange";
@@ -37,11 +38,26 @@ function select(id: string) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export function HeroBuilder({ children }: { children: ReactNode }) {
+export function HeroBuilder({
+  children,
+  projectTypes,
+  copy,
+  siteName,
+  whatsapp,
+}: {
+  children: ReactNode;
+  projectTypes: ProjectType[];
+  copy: Content["home"]["hero"];
+  siteName: string;
+  whatsapp: string;
+}) {
   const selectedId = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const { price } = useMoney();
   const project = projectTypes.find((p) => p.id === selectedId) ?? projectTypes[0];
+  if (!project) return <div>{children}</div>;
 
-  const message = `Hi ${site.name}, I'd like a quote for a ${project.label.toLowerCase()}. I saw it starts from ${formatKes(project.fromPrice)} and takes about ${project.timeline}.`;
+  const fromPrice = price(project.fromPrice, project.localPrices);
+  const message = `Hi ${siteName}, I'd like a quote for a ${project.label.toLowerCase()}. I saw it starts from ${fromPrice} and takes about ${project.timeline}.`;
 
   return (
     <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
@@ -50,7 +66,7 @@ export function HeroBuilder({ children }: { children: ReactNode }) {
 
         <div className="mt-10">
           <p id="picker-label" className="text-lg font-semibold">
-            What do you want built?
+            {copy.pickerLabel}
           </p>
           <div role="radiogroup" aria-labelledby="picker-label" className="mt-4 flex flex-wrap gap-2">
             {projectTypes.map((p) => {
@@ -80,13 +96,13 @@ export function HeroBuilder({ children }: { children: ReactNode }) {
             href="#contact"
             className="rounded-full bg-bead-red px-7 py-3.5 font-semibold text-white transition-colors duration-150 hover:bg-bead-red-deep"
           >
-            Get a quote
+            {copy.primaryCta}
           </a>
           <a
             href="#prices"
             className="rounded-full border-2 border-ink px-7 py-3 font-semibold transition-colors duration-150 hover:bg-ink hover:text-white"
           >
-            See all prices
+            {copy.secondaryCta}
           </a>
         </div>
       </div>
@@ -118,29 +134,28 @@ export function HeroBuilder({ children }: { children: ReactNode }) {
 
           <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-5">
             <div>
-              <dt className="text-sm text-night-text">Timeline</dt>
+              <dt className="text-sm text-night-text">{copy.timelineLabel}</dt>
               <dd className="mt-1 text-lg font-semibold">{project.timeline}</dd>
             </div>
             <div>
-              <dt className="text-sm text-night-text">Starts from</dt>
-              <dd className="headline mt-1 text-[1.6rem] whitespace-nowrap text-bead-yellow">{formatKes(project.fromPrice)}</dd>
+              <dt className="text-sm text-night-text">{copy.priceLabel}</dt>
+              <dd className="headline mt-1 text-[1.6rem] whitespace-nowrap text-bead-yellow">{fromPrice}</dd>
             </div>
           </dl>
 
-          <a
-            href={whatsappUrl(message)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <WhatsAppLink
+            number={whatsapp}
+            message={message}
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-bead-yellow px-5 py-3.5 font-semibold text-ink transition-colors duration-150 hover:bg-white"
           >
             <MessageCircle aria-hidden className="size-5" />
-            Ask about this on WhatsApp
-          </a>
+            {copy.askCta}
+          </WhatsAppLink>
           <Link
             href={`/services/${project.id}`}
             className="mt-4 inline-flex items-center gap-1.5 font-semibold text-white hover:underline"
           >
-            What a {project.label.toLowerCase()} includes
+            {fill(copy.includesLink, project.label.toLowerCase())}
             <ArrowRight aria-hidden className="size-4" />
           </Link>
         </div>

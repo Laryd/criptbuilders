@@ -1,10 +1,24 @@
 import { MessageCircle } from "lucide-react";
 import Link from "next/link";
-import { whatsappUrl } from "@/lib/whatsapp";
 import { container } from "@/lib/ui";
+import { WhatsAppLink } from "./Money";
 
 // The closing red band on inner pages: one sentence, two ways to start.
-export function CtaBand({ title, body, message }: { title: string; body: string; message: string }) {
+export function CtaBand({
+  title,
+  body,
+  message,
+  whatsapp,
+  ctaLabel = "WhatsApp us",
+  quoteLabel = "Request a quote",
+}: {
+  title: string;
+  body: string;
+  message: string;
+  whatsapp: string;
+  ctaLabel?: string;
+  quoteLabel?: string;
+}) {
   return (
     <section aria-labelledby="cta-title" className="pb-20 lg:pb-28">
       <div className={container}>
@@ -17,20 +31,19 @@ export function CtaBand({ title, body, message }: { title: string; body: string;
               <p className="mt-4 max-w-[34rem] text-lg leading-relaxed">{body}</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-              <a
-                href={whatsappUrl(message)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                number={whatsapp}
+                message={message}
                 className="inline-flex items-center gap-2 rounded-full bg-bead-yellow px-7 py-3.5 font-semibold text-ink transition-colors duration-150 hover:bg-white"
               >
                 <MessageCircle aria-hidden className="size-5" />
-                WhatsApp us
-              </a>
+                {ctaLabel}
+              </WhatsAppLink>
               <Link
                 href="/#contact"
                 className="inline-flex items-center rounded-full border-2 border-white px-7 py-3 font-semibold transition-colors duration-150 hover:bg-white hover:text-bead-red"
               >
-                Request a quote
+                {quoteLabel}
               </Link>
             </div>
           </div>

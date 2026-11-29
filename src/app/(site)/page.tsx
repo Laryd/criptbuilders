@@ -6,43 +6,31 @@ import { HeroBuilder } from "@/components/HeroBuilder";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd } from "@/components/JsonLd";
 import { Mosaic } from "@/components/Mosaic";
+import { CurrencyNote, Price, WhatsAppLink } from "@/components/Money";
 import { QuoteForm } from "@/components/QuoteForm";
-import {
-  audiences,
-  commitments,
-  getProjectType,
-  faqs,
-  formatKes,
-  process,
-  projects,
-  projectTypes,
-  services,
-  site,
-  stack,
-} from "@/content/site";
+import { fill } from "@/content/site";
+import { findProjectType, getContent } from "@/lib/content";
 import { businessSchema, faqSchema } from "@/lib/schema";
 import { container, sectionHeading } from "@/lib/ui";
-import { whatsappUrl } from "@/lib/whatsapp";
 
 const audienceColors = ["#d7262e", "#f2842b", "#f5c400", "#14915a", "#1f4fb8"];
 const serviceColors = ["#d7262e", "#1f4fb8", "#f2842b", "#14915a", "#f5c400", "#141414"];
 
-export default function Home() {
+export default async function Home() {
+  const content = await getContent();
+  const { home, site, services, audiences, projects, commitments, projectTypes, payments, process, stack, faqs, budgets } =
+    content;
+
   return (
     <>
-      <JsonLd data={businessSchema()} />
-      <JsonLd data={faqSchema(faqs)} />
+      <JsonLd data={businessSchema(content)} />
+      <JsonLd data={faqSchema(faqs, projectTypes)} />
 
         {/* Hero */}
         <section id="top" className={`${container} pt-10 pb-20 lg:pt-16 lg:pb-28`}>
-          <HeroBuilder>
-            <h1 className="headline text-[clamp(2.75rem,6vw,5rem)]">
-              Websites, systems and apps for Kenyan businesses
-            </h1>
-            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted sm:text-xl">
-              We design and build websites, landing pages, school and business systems, and mobile
-              apps, with M-Pesa built in where you need it.
-            </p>
+          <HeroBuilder projectTypes={projectTypes} copy={home.hero} siteName={site.name} whatsapp={site.contact.whatsapp}>
+            <h1 className="headline text-[clamp(2.75rem,6vw,5rem)]">{home.hero.headline}</h1>
+            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted sm:text-xl">{home.hero.intro}</p>
           </HeroBuilder>
         </section>
 
@@ -56,11 +44,9 @@ export default function Home() {
             <div className="lg:col-span-4">
               <div className="lg:sticky lg:top-28">
                 <h2 id="services-title" className={sectionHeading}>
-                  What we build
+                  {home.services.title}
                 </h2>
-                <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-muted">
-                  The website your customers see, and the system your team works in behind it.
-                </p>
+                <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-muted">{home.services.intro}</p>
               </div>
             </div>
 
@@ -85,17 +71,17 @@ export default function Home() {
                         </li>
                       ))}
                     </ul>
-                    {s.pages && (
+                    {s.pages.length > 0 && (
                       <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                         {s.pages.map((id) => {
-                          const pt = getProjectType(id);
+                          const pt = findProjectType(content, id);
                           return pt ? (
                             <li key={id}>
                               <Link
                                 href={`/services/${id}`}
                                 className="inline-flex items-center gap-1.5 font-semibold underline decoration-ink/25 hover:decoration-ink"
                               >
-                                {pt.label}: what&rsquo;s included
+                                {fill(home.services.pageLink, pt.label)}
                                 <ArrowRight aria-hidden className="size-4" />
                               </Link>
                             </li>
@@ -114,7 +100,7 @@ export default function Home() {
         <section aria-labelledby="audiences-title" className="bg-bead-blue py-20 text-white lg:py-24">
           <div className={`${container} on-dark`}>
             <h2 id="audiences-title" className={sectionHeading}>
-              Who we build for
+              {home.audiences.title}
             </h2>
             <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
               {audiences.map((a, i) => (
@@ -137,18 +123,16 @@ export default function Home() {
           <div className={container}>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 id="work-title" className={sectionHeading}>
-                Recent work
+                {home.work.title}
               </h2>
-              <p className="max-w-[26rem] text-lg leading-relaxed text-muted">
-                A few of the websites and systems we have built, and what changed for the client.
-              </p>
+              <p className="max-w-[26rem] text-lg leading-relaxed text-muted">{home.work.intro}</p>
             </div>
 
             <ul className="mt-12 grid gap-5 md:grid-cols-3">
               {projects.map((p, i) => (
                 <li key={p.slug} className="group relative flex flex-col rounded-[24px] bg-mist p-3">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-ink">
-                    {p.images?.[0] ? (
+                    {p.images[0] ? (
                       <Image
                         src={p.images[0].src}
                         alt=""
@@ -169,7 +153,7 @@ export default function Home() {
                       </p>
                       {p.example && (
                         <p className="rounded-full border border-dashed border-ink/30 px-2.5 py-0.5 text-xs font-medium text-muted">
-                          Example entry
+                          {home.work.exampleBadge}
                         </p>
                       )}
                     </div>
@@ -181,7 +165,7 @@ export default function Home() {
                     <p className="mt-1 text-muted">{p.client}</p>
                     <p className="mt-4 leading-relaxed">{p.summary}</p>
                     <p className="mt-auto inline-flex items-center gap-1.5 pt-6 font-semibold">
-                      Read the case study
+                      {home.work.readMore}
                       <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </p>
                   </div>
@@ -196,11 +180,9 @@ export default function Home() {
           <div className={`${container} grid gap-12 lg:grid-cols-12`}>
             <div className="lg:col-span-4">
               <h2 id="commit-title" className={sectionHeading}>
-                What you can count on
+                {home.commitments.title}
               </h2>
-              <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-muted">
-                Hiring a developer shouldn&rsquo;t feel like a gamble. This is how every project works with us.
-              </p>
+              <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-muted">{home.commitments.intro}</p>
             </div>
             <ul className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
               {commitments.map((c) => (
@@ -225,12 +207,10 @@ export default function Home() {
               <div className="on-dark grid gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-4">
                   <h2 id="prices-title" className={sectionHeading}>
-                    Starting prices
+                    {home.prices.title}
                   </h2>
-                  <p className="mt-5 text-lg leading-relaxed text-white">
-                    Every project gets a written quote before work starts. These are where prices
-                    begin; yours depends on what you need.
-                  </p>
+                  <p className="mt-5 text-lg leading-relaxed text-white">{home.prices.intro}</p>
+                  <CurrencyNote className="mt-4 text-[0.95rem] leading-relaxed text-white/85" />
                 </div>
                 <ul className="divide-y divide-white/25 border-y border-white/25 lg:col-span-8">
                   {projectTypes.map((p) => (
@@ -242,13 +222,30 @@ export default function Home() {
                         <p className="text-white">{p.timeline}</p>
                       </div>
                       <p className="headline text-2xl sm:text-[1.75rem]">
-                        <span className="text-base font-semibold text-white">from </span>
-                        {formatKes(p.fromPrice)}
+                        <span className="text-base font-semibold text-white">{home.prices.fromLabel} </span>
+                        <Price kes={p.fromPrice} localPrices={p.localPrices} />
                       </p>
                     </li>
                   ))}
                 </ul>
               </div>
+
+              {payments.methods.length > 0 && (
+                <div className="on-dark mt-12 grid gap-6 border-t border-white/25 pt-10 lg:grid-cols-12">
+                  <div className="lg:col-span-4">
+                    <h3 className="text-2xl font-bold tracking-tight">{payments.title}</h3>
+                    <p className="mt-2 leading-relaxed text-white">{payments.intro}</p>
+                  </div>
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+                    {payments.methods.map((m) => (
+                      <li key={m.name} className="rounded-[18px] bg-white/12 px-5 py-4">
+                        <p className="font-semibold">{m.name}</p>
+                        {m.detail && <p className="mt-0.5 text-[0.95rem] text-white/85">{m.detail}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -257,7 +254,7 @@ export default function Home() {
         <section id="process" aria-labelledby="process-title" className="bg-ink py-20 text-white lg:py-28">
           <div className={`${container} on-dark`}>
             <h2 id="process-title" className={sectionHeading}>
-              How a project runs
+              {home.process.title}
             </h2>
             <ol className="relative mt-14 grid gap-y-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-8">
               <span aria-hidden className="absolute top-6 right-6 left-6 hidden h-0.5 bg-white/25 lg:block" />
@@ -280,7 +277,7 @@ export default function Home() {
             </ol>
 
             <div className="mt-20 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/15 pt-8">
-              <h3 className="mr-4 text-lg font-bold">Tools we build with</h3>
+              <h3 className="mr-4 text-lg font-bold">{home.process.stackTitle}</h3>
               <ul className="flex flex-wrap gap-2">
                 {stack.map((t) => (
                   <li key={t} className="rounded-full border border-white/20 px-3.5 py-1.5 text-sm text-night-text">
@@ -297,7 +294,7 @@ export default function Home() {
           <div className={`${container} grid gap-10 lg:grid-cols-12`}>
             <div className="lg:col-span-4">
               <h2 id="faq-title" className={sectionHeading}>
-                Questions clients ask
+                {home.faq.title}
               </h2>
             </div>
             <div className="lg:col-span-8">
@@ -313,17 +310,15 @@ export default function Home() {
             <div className="grid gap-12 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <h2 id="contact-title" className={sectionHeading}>
-                  Tell us what you&rsquo;re building
+                  {home.contact.title}
                 </h2>
-                <p className="mt-5 max-w-[30rem] text-lg leading-relaxed text-muted">
-                  Fill this in and WhatsApp opens with your message ready. Or reach us directly.
-                </p>
+                <p className="mt-5 max-w-[30rem] text-lg leading-relaxed text-muted">{home.contact.intro}</p>
                 <ul className="mt-10 grid gap-4 text-lg">
                   <li>
-                    <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 font-semibold hover:underline">
+                    <WhatsAppLink number={site.contact.whatsapp} className="inline-flex items-center gap-3 font-semibold hover:underline">
                       <MessageCircle aria-hidden className="size-5 text-bead-green" />
                       WhatsApp {site.contact.phone}
-                    </a>
+                    </WhatsAppLink>
                   </li>
                   <li>
                     <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-3 hover:underline">
@@ -348,7 +343,13 @@ export default function Home() {
                 </ul>
               </div>
               <div className="rounded-[28px] bg-mist p-6 sm:p-10 lg:col-span-7">
-                <QuoteForm />
+                <QuoteForm
+                  copy={home.form}
+                  projectLabels={projectTypes.map((p) => p.label)}
+                  budgets={budgets}
+                  siteName={site.name}
+                  whatsapp={site.contact.whatsapp}
+                />
               </div>
             </div>
           </div>
