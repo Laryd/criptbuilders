@@ -552,17 +552,26 @@ export const audiences = [
 ];
 
 // "Who builds your project" section on the home page.
-export const founder = {
+export const team = {
   title: "Who builds your project",
-  name: "Hillary",
-  role: "Founder and lead engineer",
-  // Image address, e.g. /founder.jpg. Leave empty to show the initial.
-  photo: "",
   paragraphs: [
-    "I'm Hillary, the engineer behind CriptBuilders. By day I lead a payroll engineering team on an HR platform used by more than 20,000 employees in 11 countries, from Kenya to the UK and the Gulf. That work is all about getting money, tax and compliance exactly right.",
-    "CriptBuilders brings the same care to Kenyan businesses, schools and SACCOs. You deal with me directly, you see a working preview from early on, and you own the code and accounts when we launch.",
+    "CriptBuilders is run by two electrical and electronics engineers. You deal with us directly, see a working preview from early on, and own the code and accounts when we launch.",
   ],
-  facts: ["Electrical and Electronics Engineering", "Nairobi"],
+  people: [
+    {
+      name: "Hillary",
+      role: "Co-founder",
+      // Image address, e.g. /hillary.jpg. Leave empty to show the initial.
+      photo: "",
+      facts: ["Electrical and Electronics Engineering"],
+    },
+    {
+      name: "Gabriel Mukhwana",
+      role: "Co-founder",
+      photo: "",
+      facts: ["Electrical and Electronics Engineering"],
+    },
+  ],
 };
 
 // What every client can count on. These are promises, so keep them true.
@@ -910,7 +919,7 @@ export const defaults = {
   projectTypes,
   services,
   audiences,
-  founder,
+  team,
   commitments,
   projects,
   process,
@@ -934,7 +943,7 @@ export const sectionInfo: Record<SectionKey, { title: string; hint: string }> = 
   projectTypes: { title: "Services and prices", hint: "Each service, its starting price in KES, fixed prices for other countries or currencies, timeline and service page." },
   services: { title: "What we build", hint: "The service groups listed on the home page." },
   audiences: { title: "Who we build for", hint: "The audiences band on the home page." },
-  founder: { title: "Founder", hint: "The \"Who builds your project\" section on the home page." },
+  team: { title: "Founders", hint: "The \"Who builds your project\" section on the home page." },
   commitments: { title: "Commitments", hint: "What every client can count on." },
   projects: {
     title: "Work and case studies",
