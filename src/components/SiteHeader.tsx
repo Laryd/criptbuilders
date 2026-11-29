@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, MessageCircle, X } from "lucide-react";
+import { realProjects } from "@/content/site";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { Logo } from "./Logo";
 
 const links = [
   { href: "/#services", label: "Services" },
-  { href: "/#work", label: "Work" },
+  realProjects.length > 0 ? { href: "/#work", label: "Work" } : { href: "/#about", label: "About" },
   { href: "/#prices", label: "Prices" },
   { href: "/#process", label: "Process" },
   { href: "/#faq", label: "FAQ" },
