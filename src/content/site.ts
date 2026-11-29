@@ -551,29 +551,6 @@ export const audiences = [
   },
 ];
 
-// "Who builds your project" section on the home page.
-export const team = {
-  title: "Who builds your project",
-  paragraphs: [
-    "CriptBuilders is run by two electrical and electronics engineers. You deal with us directly, see a working preview from early on, and own the code and accounts when we launch.",
-  ],
-  people: [
-    {
-      name: "Hillary",
-      role: "Co-founder",
-      // Image address, e.g. /hillary.jpg. Leave empty to show the initial.
-      photo: "",
-      facts: ["Electrical and Electronics Engineering"],
-    },
-    {
-      name: "Gabriel Mukhwana",
-      role: "Co-founder",
-      photo: "",
-      facts: ["Electrical and Electronics Engineering"],
-    },
-  ],
-};
-
 // What every client can count on. These are promises, so keep them true.
 // TODO: adjust the support period and any terms to match how you work.
 export const commitments = [
@@ -793,7 +770,6 @@ export const nav = {
   links: [
     { href: "/#services", label: "Services" },
     { href: "/#work", label: "Work" },
-    { href: "/#about", label: "About" },
     { href: "/#prices", label: "Prices" },
     { href: "/#process", label: "Process" },
     { href: "/#faq", label: "FAQ" },
@@ -919,7 +895,6 @@ export const defaults = {
   projectTypes,
   services,
   audiences,
-  team,
   commitments,
   projects,
   process,
@@ -943,7 +918,6 @@ export const sectionInfo: Record<SectionKey, { title: string; hint: string }> = 
   projectTypes: { title: "Services and prices", hint: "Each service, its starting price in KES, fixed prices for other countries or currencies, timeline and service page." },
   services: { title: "What we build", hint: "The service groups listed on the home page." },
   audiences: { title: "Who we build for", hint: "The audiences band on the home page." },
-  team: { title: "Founders", hint: "The \"Who builds your project\" section on the home page." },
   commitments: { title: "Commitments", hint: "What every client can count on." },
   projects: {
     title: "Work and case studies",

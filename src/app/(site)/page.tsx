@@ -18,7 +18,7 @@ const serviceColors = ["#d7262e", "#1f4fb8", "#f2842b", "#14915a", "#f5c400", "#
 
 export default async function Home() {
   const content = await getContent();
-  const { home, site, services, audiences, projects, team, commitments, projectTypes, payments, process, stack, faqs, budgets } =
+  const { home, site, services, audiences, projects, commitments, projectTypes, payments, process, stack, faqs, budgets } =
     content;
   const realProjects = projects.filter((p) => !p.example);
 
@@ -121,7 +121,7 @@ export default async function Home() {
 
         {/* Work: only shown once there is at least one real project */}
         {realProjects.length > 0 && (
-        <section id="work" aria-labelledby="work-title" className="py-20 lg:py-28">
+        <section id="work" aria-labelledby="work-title" className="pt-20 lg:pt-28">
           <div className={container}>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 id="work-title" className={sectionHeading}>
@@ -178,57 +178,8 @@ export default async function Home() {
         </section>
         )}
 
-        {/* Founders */}
-        <section id="about" aria-labelledby="about-title" className="py-20 lg:py-28">
-          <div className={`${container} grid gap-10 lg:grid-cols-12`}>
-            <div className="lg:col-span-5">
-              <h2 id="about-title" className={sectionHeading}>
-                {team.title}
-              </h2>
-              {team.paragraphs.map((para, i) => (
-                <p key={i} className="mt-5 max-w-[34rem] text-lg leading-relaxed text-muted">
-                  {para}
-                </p>
-              ))}
-            </div>
-            <ul className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-              {team.people.map((person, i) => (
-                <li key={person.name} className="flex gap-5 rounded-[24px] bg-mist p-5 sm:flex-col sm:p-6">
-                  <div className="relative size-20 shrink-0 overflow-hidden rounded-full bg-ink sm:size-28">
-                    {person.photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- address set in the admin
-                      <img src={person.photo} alt={person.name} className="absolute inset-0 size-full object-cover" />
-                    ) : (
-                      <div
-                        aria-hidden
-                        className="headline grid h-full place-items-center text-4xl sm:text-5xl"
-                        style={{ color: i % 2 ? "#f2842b" : "#f5c400" }}
-                      >
-                        {person.name.charAt(0)}
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-2xl font-bold tracking-tight">{person.name}</h3>
-                    {person.role && <p className="mt-1 text-muted">{person.role}</p>}
-                    {person.facts.length > 0 && (
-                      <ul className="mt-4 flex flex-wrap gap-2">
-                        {person.facts.map((f) => (
-                          <li key={f} className="rounded-full bg-white px-3.5 py-1.5 text-[0.95rem] font-medium">
-                            {f}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         {/* Commitments */}
-        <section aria-labelledby="commit-title" className="pb-20 lg:pb-28">
+        <section aria-labelledby="commit-title" className="py-20 lg:py-28">
           <div className={`${container} grid gap-12 lg:grid-cols-12`}>
             <div className="lg:col-span-4">
               <h2 id="commit-title" className={sectionHeading}>
