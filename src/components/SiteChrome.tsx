@@ -11,7 +11,11 @@ import { WhatsAppFloat } from "./WhatsAppFloat";
 // Header, footer and the currency context shared by every public page.
 export async function SiteChrome({ children }: { children: ReactNode }) {
   const [content, rates, brand] = await Promise.all([getContent(), getRates(), getBrand()]);
-  const { site, nav, currency, projectTypes } = content;
+  const { site, currency, projectTypes } = content;
+  // The Work section only shows once there's a real project, so its link
+  // would go nowhere until then.
+  const hasWork = content.projects.some((p) => !p.example);
+  const nav = { ...content.nav, links: content.nav.links.filter((l) => hasWork || l.href !== "/#work") };
 
   return (
     <CurrencyProvider rates={rates} book={priceBookFrom(projectTypes)} settings={currency}>
@@ -25,7 +29,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
       <main id="main" className="flex-1">
         {children}
       </main>
-      <SiteFooter content={content} logo={brand.logoLight} />
+      <SiteFooter content={{ ...content, nav }} logo={brand.logoLight} />
       <WhatsAppFloat whatsapp={site.contact.whatsapp} message={nav.greeting} label={nav.floatLabel} />
     </CurrencyProvider>
   );

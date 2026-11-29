@@ -18,8 +18,9 @@ const serviceColors = ["#d7262e", "#1f4fb8", "#f2842b", "#14915a", "#f5c400", "#
 
 export default async function Home() {
   const content = await getContent();
-  const { home, site, services, audiences, projects, commitments, projectTypes, payments, process, stack, faqs, budgets } =
+  const { home, site, services, audiences, projects, founder, commitments, projectTypes, payments, process, stack, faqs, budgets } =
     content;
+  const realProjects = projects.filter((p) => !p.example);
 
   return (
     <>
@@ -54,17 +55,17 @@ export default async function Home() {
               {services.map((s, i) => (
                 <article
                   key={s.title}
-                  className="grid gap-4 border-t-2 border-ink/10 py-9 first:border-t-0 first:pt-0 sm:grid-cols-[3.25rem_1fr]"
+                  className="grid gap-4 border-t-2 border-ink/10 py-6 first:border-t-0 first:pt-0 sm:grid-cols-[3.25rem_1fr] sm:py-9"
                 >
                   <span
                     aria-hidden
-                    className="mt-1 size-9 rounded-full"
+                    className="mt-1 hidden size-9 rounded-full sm:block"
                     style={{ background: serviceColors[i % serviceColors.length] }}
                   />
                   <div>
                     <h3 className="text-[1.75rem] leading-tight font-bold tracking-tight">{s.title}</h3>
                     <p className="mt-2 max-w-[38rem] text-lg leading-relaxed text-muted">{s.summary}</p>
-                    <ul className="mt-5 flex flex-wrap gap-2">
+                    <ul className="mt-5 hidden flex-wrap gap-2 sm:flex">
                       {s.items.map((item) => (
                         <li key={item} className="rounded-full bg-mist px-3.5 py-1.5 text-[0.95rem] font-medium">
                           {item}
@@ -118,7 +119,8 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Work */}
+        {/* Work: only shown once there is at least one real project */}
+        {realProjects.length > 0 && (
         <section id="work" aria-labelledby="work-title" className="py-20 lg:py-28">
           <div className={container}>
             <div className="flex flex-wrap items-end justify-between gap-6">
@@ -129,7 +131,7 @@ export default async function Home() {
             </div>
 
             <ul className="mt-12 grid gap-5 md:grid-cols-3">
-              {projects.map((p, i) => (
+              {realProjects.map((p, i) => (
                 <li key={p.slug} className="group relative flex flex-col rounded-[24px] bg-mist p-3">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-ink">
                     {p.images[0] ? (
@@ -172,6 +174,48 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+        )}
+
+        {/* Founder */}
+        <section id="about" aria-labelledby="about-title" className="py-20 lg:py-28">
+          <div className={`${container} grid items-center gap-10 lg:grid-cols-12`}>
+            <div className="lg:col-span-4">
+              <div className="relative mx-auto aspect-square w-full max-w-[18rem] overflow-hidden rounded-[28px] bg-ink lg:mx-0">
+                {founder.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- address set in the admin
+                  <img src={founder.photo} alt={founder.name} className="absolute inset-0 size-full object-cover" />
+                ) : (
+                  <div aria-hidden className="headline grid h-full place-items-center text-[6rem] text-bead-yellow">
+                    {founder.name.charAt(0)}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="lg:col-span-8">
+              <h2 id="about-title" className={sectionHeading}>
+                {founder.title}
+              </h2>
+              {founder.paragraphs.map((para, i) => (
+                <p key={i} className="mt-5 max-w-[40rem] text-lg leading-relaxed text-muted">
+                  {para}
+                </p>
+              ))}
+              <p className="mt-6 font-semibold">
+                {founder.name}
+                {founder.role && `, ${founder.role}`}
+              </p>
+              {founder.facts.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {founder.facts.map((f) => (
+                    <li key={f} className="rounded-full bg-mist px-3.5 py-1.5 text-[0.95rem] font-medium">
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </section>
 

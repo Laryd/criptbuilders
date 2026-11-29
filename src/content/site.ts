@@ -2,9 +2,21 @@
 // stores edited copies in MongoDB; these values are used until a section is
 // saved there, and as the shape the admin editor and validator follow.
 
+// Read via globalThis: this file exports its own `process` (the project steps).
+function siteUrl() {
+  const env = globalThis.process?.env ?? {};
+  if (env.NEXT_PUBLIC_SITE_URL) return env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "https://criptbuilders.co.ke";
+}
+
 export const site = {
   name: "CriptBuilders",
-  url: "https://criptbuilders.co.ke",
+  // Used for the canonical URL, link-preview images, sitemap and schema.
+  // Until criptbuilders.co.ke is connected, this falls back to the live
+  // Vercel URL so WhatsApp and social previews still show an image.
+  // Set NEXT_PUBLIC_SITE_URL in Vercel, or the web address in the admin, to override.
+  url: siteUrl(),
   description:
     "CriptBuilders designs and builds websites, landing pages, business systems and apps for Kenyan businesses, schools, SACCOs and startups.",
   year: 2026,
@@ -539,6 +551,20 @@ export const audiences = [
   },
 ];
 
+// "Who builds your project" section on the home page.
+export const founder = {
+  title: "Who builds your project",
+  name: "Hillary",
+  role: "Founder and lead engineer",
+  // Image address, e.g. /founder.jpg. Leave empty to show the initial.
+  photo: "",
+  paragraphs: [
+    "I'm Hillary, the engineer behind CriptBuilders. By day I lead a payroll engineering team on an HR platform used by more than 20,000 employees in 11 countries, from Kenya to the UK and the Gulf. That work is all about getting money, tax and compliance exactly right.",
+    "CriptBuilders brings the same care to Kenyan businesses, schools and SACCOs. You deal with me directly, you see a working preview from early on, and you own the code and accounts when we launch.",
+  ],
+  facts: ["Electrical and Electronics Engineering", "Nairobi"],
+};
+
 // What every client can count on. These are promises, so keep them true.
 // TODO: adjust the support period and any terms to match how you work.
 export const commitments = [
@@ -589,6 +615,8 @@ export type Project = {
 };
 
 // TODO: replace these example slots with your real projects.
+// The "Recent work" section and its menu link only appear once at least
+// one entry has example: false.
 export const projects: Project[] = [
   {
     slug: "example-school-system",
@@ -756,6 +784,7 @@ export const nav = {
   links: [
     { href: "/#services", label: "Services" },
     { href: "/#work", label: "Work" },
+    { href: "/#about", label: "About" },
     { href: "/#prices", label: "Prices" },
     { href: "/#process", label: "Process" },
     { href: "/#faq", label: "FAQ" },
@@ -774,9 +803,9 @@ export const nav = {
 // their own sections.
 export const home = {
   hero: {
-    headline: "Websites, systems and apps for Kenyan businesses",
+    headline: "Your website or system, built properly and priced upfront",
     intro:
-      "We design and build websites, landing pages, school and business systems, and mobile apps, with M-Pesa, card and online payments built in where you need them.",
+      "Websites, school and SACCO systems, POS and apps for Kenyan businesses. Written quote before we start, you own everything at launch, and M-Pesa, card and online payments built in where you need them.",
     pickerLabel: "What do you want built?",
     primaryCta: "Get a quote",
     secondaryCta: "See all prices",
@@ -881,6 +910,7 @@ export const defaults = {
   projectTypes,
   services,
   audiences,
+  founder,
   commitments,
   projects,
   process,
@@ -904,8 +934,12 @@ export const sectionInfo: Record<SectionKey, { title: string; hint: string }> = 
   projectTypes: { title: "Services and prices", hint: "Each service, its starting price in KES, fixed prices for other countries or currencies, timeline and service page." },
   services: { title: "What we build", hint: "The service groups listed on the home page." },
   audiences: { title: "Who we build for", hint: "The audiences band on the home page." },
+  founder: { title: "Founder", hint: "The \"Who builds your project\" section on the home page." },
   commitments: { title: "Commitments", hint: "What every client can count on." },
-  projects: { title: "Work and case studies", hint: "Projects on the home page and their case study pages." },
+  projects: {
+    title: "Work and case studies",
+    hint: "Projects on the home page and their case study pages. The Work section and menu link appear once a project isn't marked as an example.",
+  },
   process: { title: "Process", hint: "The steps of a project." },
   stack: { title: "Tools", hint: "Technologies listed under the process." },
   faqs: { title: "Home page FAQs", hint: "Write {{price:landing-page}} for a service's starting price, or {{price:15000}} for a KES amount, shown in the visitor's currency." },
