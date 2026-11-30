@@ -14,8 +14,8 @@ import { findProjectType, getContent } from "@/lib/content";
 import { businessSchema, faqSchema } from "@/lib/schema";
 import { container, sectionHeading } from "@/lib/ui";
 
-const audienceColors = ["#d7262e", "#f2842b", "#f5c400", "#14915a", "#1f4fb8"];
-const serviceColors = ["#d7262e", "#1f4fb8", "#f2842b", "#14915a", "#f5c400", "#141414"];
+const audienceColors = ["#9e3635", "#e39b1b", "#ffcc00", "#b4523c", "#5c1d24"];
+const serviceColors = ["#9e3635", "#5c1d24", "#e39b1b", "#b4523c", "#ffcc00", "#141414"];
 
 export default async function Home() {
   const content = await getContent();
@@ -99,7 +99,7 @@ export default async function Home() {
         </section>
 
         {/* Audiences */}
-        <section aria-labelledby="audiences-title" className="bg-bead-blue py-20 text-white lg:py-24">
+        <section aria-labelledby="audiences-title" className="bg-wine py-20 text-white lg:py-24">
           <div className={`${container} on-dark`}>
             <h2 id="audiences-title" className={sectionHeading}>
               {home.audiences.title}
@@ -166,7 +166,7 @@ export default async function Home() {
                   </div>
                   <div className="flex flex-1 flex-col px-4 pt-5 pb-4">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-semibold" style={{ color: ["#d7262e", "#1f4fb8", "#14915a"][i % 3] }}>
+                      <p className="font-semibold" style={{ color: ["#9e3635", "#5c1d24", "#b4523c"][i % 3] }}>
                         {p.kind}
                       </p>
                       {p.example && (
@@ -206,7 +206,7 @@ export default async function Home() {
             <ul className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
               {commitments.map((c) => (
                 <li key={c.title} className="flex gap-4 border-t-2 border-ink py-7">
-                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-bead-green text-white">
+                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-whatsapp text-white">
                     <Check className="size-5" strokeWidth={3} />
                   </span>
                   <div>
@@ -222,7 +222,7 @@ export default async function Home() {
         {/* Prices */}
         <section id="prices" aria-labelledby="prices-title" className="pb-20 lg:pb-28">
           <div className={container}>
-            <div className="rounded-[28px] bg-bead-red px-6 py-12 text-white sm:px-10 lg:px-14 lg:py-16">
+            <div className="rounded-[28px] bg-brand px-6 py-12 text-white sm:px-10 lg:px-14 lg:py-16">
               <div className="on-dark grid gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-4">
                   <h2 id="prices-title" className={sectionHeading}>
@@ -335,24 +335,24 @@ export default async function Home() {
                 <ul className="mt-10 grid gap-4 text-lg">
                   <li>
                     <WhatsAppLink number={site.contact.whatsapp} className="inline-flex items-center gap-3 font-semibold hover:underline">
-                      <MessageCircle aria-hidden className="size-5 text-bead-green" />
+                      <MessageCircle aria-hidden className="size-5 text-whatsapp" />
                       WhatsApp {site.contact.phone}
                     </WhatsAppLink>
                   </li>
                   <li>
                     <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-3 hover:underline">
-                      <Phone aria-hidden className="size-5 text-bead-blue" />
+                      <Phone aria-hidden className="size-5 text-wine" />
                       Call {site.contact.phone}
                     </a>
                   </li>
                   <li>
                     <a href={`mailto:${site.contact.email}`} className="inline-flex items-center gap-3 hover:underline">
-                      <Mail aria-hidden className="size-5 text-bead-red" />
+                      <Mail aria-hidden className="size-5 text-brand" />
                       {site.contact.email}
                     </a>
                   </li>
                   <li className="inline-flex items-center gap-3 text-muted">
-                    <MapPin aria-hidden className="size-5 text-bead-orange" />
+                    <MapPin aria-hidden className="size-5 text-amber" />
                     {site.contact.location}
                   </li>
                   <li className="inline-flex items-center gap-3 text-muted">

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { PortfolioItem } from "@/content/site";
 
-const colors = ["#d7262e", "#1f4fb8", "#14915a", "#f2842b"];
+const colors = ["#9e3635", "#5c1d24", "#b4523c", "#141414"];
 
 export function PortfolioGrid({ items, allLabel, viewLabel }: { items: PortfolioItem[]; allLabel: string; viewLabel: string }) {
   const categories = [...new Set(items.map((i) => i.category.trim()).filter(Boolean))];
@@ -45,7 +45,7 @@ export function PortfolioGrid({ items, allLabel, viewLabel }: { items: Portfolio
                   className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
               ) : (
-                <div aria-hidden className="headline grid h-full place-items-center text-6xl text-bead-yellow">
+                <div aria-hidden className="headline grid h-full place-items-center text-6xl text-gold">
                   {item.title.charAt(0)}
                 </div>
               )}

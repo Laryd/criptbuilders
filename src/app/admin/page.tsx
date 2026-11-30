@@ -26,7 +26,7 @@ async function Dashboard() {
       </p>
 
       {!ok && (
-        <div role="status" className="mt-6 rounded-[18px] border-2 border-bead-orange bg-white px-5 py-4">
+        <div role="status" className="mt-6 rounded-[18px] border-2 border-amber bg-white px-5 py-4">
           {hasDatabase()
             ? "MongoDB can't be reached right now. Check MONGODB_URI and the database's network access."
             : "MONGODB_URI isn't set. The site shows its built-in content and changes can't be saved."}
@@ -49,7 +49,7 @@ async function Dashboard() {
                   <span className="text-lg font-bold">{sectionInfo[key].title}</span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      updated ? "bg-bead-green/15 text-[#0f7a4b]" : "bg-mist text-muted"
+                      updated ? "bg-whatsapp/15 text-[#0f7a4b]" : "bg-mist text-muted"
                     }`}
                   >
                     {updated ? "Edited" : "Default"}

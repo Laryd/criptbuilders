@@ -10,7 +10,7 @@ import { WhatsAppLink } from "./Money";
 
 const PARAM = "project";
 const CHANGE_EVENT = "projectchange";
-const bulletColors = ["#d7262e", "#1f4fb8", "#f2842b", "#14915a", "#f5c400"];
+const bulletColors = ["#9e3635", "#d98a7e", "#e39b1b", "#b4523c", "#ffcc00"];
 
 // The selected project lives in the URL (?project=school-system) so a
 // visitor can share the exact project they picked.
@@ -94,7 +94,7 @@ export function HeroBuilder({
         <div className="mt-10 flex flex-wrap gap-3">
           <a
             href="#contact"
-            className="rounded-full bg-bead-red px-7 py-3.5 font-semibold text-white transition-colors duration-150 hover:bg-bead-red-deep"
+            className="rounded-full bg-brand px-7 py-3.5 font-semibold text-white transition-colors duration-150 hover:bg-brand-deep"
           >
             {copy.primaryCta}
           </a>
@@ -139,14 +139,14 @@ export function HeroBuilder({
             </div>
             <div>
               <dt className="text-sm text-night-text">{copy.priceLabel}</dt>
-              <dd className="headline mt-1 text-[1.6rem] whitespace-nowrap text-bead-yellow">{fromPrice}</dd>
+              <dd className="headline mt-1 text-[1.6rem] whitespace-nowrap text-gold">{fromPrice}</dd>
             </div>
           </dl>
 
           <WhatsAppLink
             number={whatsapp}
             message={message}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-bead-yellow px-5 py-3.5 font-semibold text-ink transition-colors duration-150 hover:bg-white"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3.5 font-semibold text-ink transition-colors duration-150 hover:bg-white"
           >
             <MessageCircle aria-hidden className="size-5" />
             {copy.askCta}

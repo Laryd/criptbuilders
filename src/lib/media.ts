@@ -1,23 +1,12 @@
 import "server-only";
-import { Binary, ObjectId } from "mongodb";
-import { getDb, hasDatabase } from "./mongodb";
+import { getObject, hasR2 } from "./r2";
 
-// Images uploaded in the admin for portfolio items and case studies. Each
-// upload gets a new id, so its address never changes and can be cached.
+// Images uploaded in the admin for portfolio items and case studies, stored
+// in R2 under media/. Each upload gets a new name, so its address never
+// changes and can be cached for good.
 export const MEDIA_MAX_BYTES = 900 * 1024;
 
-type MediaDoc = {
-  _id: ObjectId;
-  data: Binary;
-  contentType: string;
-  width: number;
-  height: number;
-  createdAt: Date;
-};
-
-export async function mediaCollection() {
-  return (await getDb()).collection<MediaDoc>("media");
-}
+const FILE_NAME = /^[0-9a-f]{24}\.(png|jpg|webp)$/;
 
 // Checks the file's first bytes so a renamed file can't pass as an image.
 export function sniffMediaType(b: Uint8Array) {
@@ -28,8 +17,11 @@ export function sniffMediaType(b: Uint8Array) {
   return null;
 }
 
-export async function getMedia(id: string): Promise<{ body: Uint8Array; contentType: string } | null> {
-  if (!hasDatabase() || !/^[0-9a-f]{24}$/.test(id)) return null;
-  const doc = await (await mediaCollection()).findOne({ _id: new ObjectId(id) });
-  return doc ? { body: new Uint8Array(doc.data.buffer), contentType: doc.contentType } : null;
+export function mediaKey(file: string) {
+  return `media/${file}`;
+}
+
+export async function getMedia(file: string) {
+  if (!hasR2() || !FILE_NAME.test(file)) return null;
+  return getObject(mediaKey(file));
 }

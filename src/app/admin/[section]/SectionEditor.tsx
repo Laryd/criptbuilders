@@ -170,7 +170,7 @@ function itemTitle(item: Json, index: number) {
 }
 
 const input =
-  "w-full rounded-xl border-2 border-ink/10 bg-white px-3.5 py-2.5 text-[0.98rem] focus:border-bead-blue focus:outline-none";
+  "w-full rounded-xl border-2 border-ink/10 bg-white px-3.5 py-2.5 text-[0.98rem] focus:border-wine focus:outline-none";
 const iconBtn =
   "grid size-8 shrink-0 place-items-center rounded-full text-ink/70 transition-colors hover:bg-mist hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
@@ -489,12 +489,12 @@ export function SectionEditor({
       <h1 className="headline text-4xl">{title}</h1>
       <p className="mt-2 max-w-[44rem] text-lg text-muted">{hint}</p>
       {loadError && (
-        <p role="alert" className="mt-4 rounded-[18px] border-2 border-bead-orange bg-white px-5 py-4">
+        <p role="alert" className="mt-4 rounded-[18px] border-2 border-amber bg-white px-5 py-4">
           {loadError}
         </p>
       )}
       {!canSave && (
-        <p className="mt-4 rounded-[18px] border-2 border-bead-orange bg-white px-5 py-4">
+        <p className="mt-4 rounded-[18px] border-2 border-amber bg-white px-5 py-4">
           MONGODB_URI isn&rsquo;t set, so changes can&rsquo;t be saved yet.
         </p>
       )}
@@ -512,7 +512,7 @@ export function SectionEditor({
           <button
             type="submit"
             disabled={!dirty || pending || !canSave}
-            className="inline-flex items-center gap-2 rounded-full bg-bead-red px-6 py-2.5 font-semibold text-white transition-colors hover:bg-bead-red-deep disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-50"
           >
             <Save aria-hidden className="size-4" />
             {pending ? "Saving…" : "Save changes"}

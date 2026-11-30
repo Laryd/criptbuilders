@@ -93,7 +93,7 @@ export function BrandUpload({
           {title}
           <span
             className={`ml-2 rounded-full px-2.5 py-0.5 align-middle text-xs font-semibold ${
-              current.custom ? "bg-bead-green/15 text-[#0f7a4b]" : "bg-mist text-muted"
+              current.custom ? "bg-whatsapp/15 text-[#0f7a4b]" : "bg-mist text-muted"
             }`}
           >
             {current.custom ? "Uploaded" : "Built-in"}
@@ -122,7 +122,7 @@ export function BrandUpload({
             type="button"
             onClick={upload}
             disabled={!file || pending || !canSave}
-            className="inline-flex items-center gap-2 rounded-full bg-bead-red px-5 py-2.5 font-semibold text-white transition-colors hover:bg-bead-red-deep disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-50"
           >
             <Upload aria-hidden className="size-4" />
             {pending ? "Saving…" : "Upload"}

@@ -13,7 +13,7 @@ import { findProjectType, getContent } from "@/lib/content";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { beadCycle, btnPrimary, btnSecondary, container, pageHeading, sectionHeading } from "@/lib/ui";
 
-const stepColors = ["#d7262e", "#f2842b", "#f5c400", "#14915a", "#1f4fb8"];
+const stepColors = ["#9e3635", "#e39b1b", "#ffcc00", "#b4523c", "#5c1d24"];
 
 export async function generateStaticParams() {
   const { projectTypes } = await getContent();
@@ -88,7 +88,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
             <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-white/15 pt-5">
               <div>
                 <dt className="text-sm text-night-text">{copy.priceLabel}</dt>
-                <dd className="headline mt-1 text-[clamp(1.4rem,6vw,1.75rem)] whitespace-nowrap text-bead-yellow">
+                <dd className="headline mt-1 text-[clamp(1.4rem,6vw,1.75rem)] whitespace-nowrap text-gold">
                   <Price kes={p.fromPrice} localPrices={p.localPrices} />
                 </dd>
               </div>
@@ -105,7 +105,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
       </section>
 
       {/* What it fixes */}
-      <section aria-labelledby="fixes-title" className="bg-bead-blue py-20 text-white lg:py-24">
+      <section aria-labelledby="fixes-title" className="bg-wine py-20 text-white lg:py-24">
         <div className={`${container} on-dark grid gap-10 lg:grid-cols-12`}>
           <h2 id="fixes-title" className={`${sectionHeading} lg:col-span-4`}>
             {copy.fixesTitle}
@@ -116,7 +116,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[id]"
                 <span
                   aria-hidden
                   className="mt-1.5 size-4 shrink-0 rounded-full ring-4 ring-white/20"
-                  style={{ background: i % 2 ? "#f5c400" : "#f2842b" }}
+                  style={{ background: i % 2 ? "#ffcc00" : "#e39b1b" }}
                 />
                 {f}
               </li>

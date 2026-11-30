@@ -1,4 +1,4 @@
-const palette = ["#d7262e", "#f2842b", "#f5c400", "#14915a", "#1f4fb8", "#141414"];
+const palette = ["#9e3635", "#e39b1b", "#ffcc00", "#b4523c", "#d98a7e", "#141414"];
 
 // A strand of beads used to divide major parts of the page.
 export function BeadString({ count = 48, className = "" }: { count?: number; className?: string }) {

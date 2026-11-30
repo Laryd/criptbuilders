@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 }
 
 const chapters = [
-  { key: "challenge", title: "challengeTitle", color: "#d7262e" },
-  { key: "approach", title: "approachTitle", color: "#1f4fb8" },
-  { key: "outcome", title: "outcomeTitle", color: "#14915a" },
+  { key: "challenge", title: "challengeTitle", color: "#9e3635" },
+  { key: "approach", title: "approachTitle", color: "#5c1d24" },
+  { key: "outcome", title: "outcomeTitle", color: "#b4523c" },
 ] as const;
 
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
@@ -62,14 +62,14 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
         {p.example && (
           <p className="mt-8 flex max-w-[48rem] gap-3 rounded-[20px] border-2 border-dashed border-ink/25 px-5 py-4 text-muted">
-            <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-bead-blue" />
+            <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-wine" />
             {copy.exampleNotice}
           </p>
         )}
 
         <div className="mt-10 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="text-lg font-semibold text-bead-red">{p.kind}</p>
+            <p className="text-lg font-semibold text-brand">{p.kind}</p>
             <h1 className={`${pageHeading} mt-3`}>{p.name}</h1>
             <p className="mt-6 max-w-[40rem] text-lg leading-relaxed text-muted sm:text-xl">{p.summary}</p>
           </div>

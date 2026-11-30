@@ -48,7 +48,7 @@ export function CurrencySelect({ className = "" }: { className?: string }) {
       <select
         value={currency}
         onChange={(e) => setCurrency(e.target.value)}
-        className="cursor-pointer appearance-none rounded-full bg-mist py-2.5 pr-8 pl-4 text-sm font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-bead-blue"
+        className="cursor-pointer appearance-none rounded-full bg-mist py-2.5 pr-8 pl-4 text-sm font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wine"
       >
         {options.map((c) => (
           <option key={c} value={c}>

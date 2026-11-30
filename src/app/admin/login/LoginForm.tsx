@@ -8,14 +8,26 @@ export function LoginForm() {
   return (
     <form action={action} className="mt-6 grid gap-4">
       <label className="grid gap-1.5">
+        <span className="font-semibold">Email</span>
+        <input
+          type="email"
+          name="email"
+          autoComplete="username"
+          required
+          autoFocus
+          className="rounded-xl border-2 border-ink/10 px-4 py-3 focus:border-wine focus:outline-none"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "login-error" : undefined}
+        />
+      </label>
+      <label className="grid gap-1.5">
         <span className="font-semibold">Password</span>
         <input
           type="password"
           name="password"
           autoComplete="current-password"
           required
-          autoFocus
-          className="rounded-xl border-2 border-ink/10 px-4 py-3 focus:border-bead-blue focus:outline-none"
+          className="rounded-xl border-2 border-ink/10 px-4 py-3 focus:border-wine focus:outline-none"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "login-error" : undefined}
         />

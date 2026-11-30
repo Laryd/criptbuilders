@@ -1,11 +1,11 @@
 // Bead mosaics for each project type, 12 x 12. Letters map to bead colours;
 // "." is an empty slot on the string.
 export const beadColors: Record<string, string> = {
-  r: "#d7262e",
-  b: "#1f4fb8",
-  o: "#f2842b",
-  g: "#14915a",
-  y: "#f5c400",
+  r: "#9e3635",
+  b: "#d98a7e",
+  o: "#e39b1b",
+  g: "#b4523c",
+  y: "#ffcc00",
   k: "#3a3a3a",
   w: "#ffffff",
   ".": "#2a2a2a",

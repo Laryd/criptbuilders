@@ -30,7 +30,7 @@ export function WhatsAppFloat({ whatsapp, message, label }: { whatsapp: string; 
       aria-label="Chat with us on WhatsApp"
       aria-hidden={!visible}
       tabIndex={visible ? undefined : -1}
-      className={`fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-bead-green px-4 py-3.5 font-semibold text-white shadow-[0_10px_24px_-8px_rgba(20,20,20,0.45)] transition-[background-color,opacity,translate] duration-200 hover:bg-[#0f7a4b] sm:right-6 sm:bottom-6 ${
+      className={`fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-whatsapp px-4 py-3.5 font-semibold text-white shadow-[0_10px_24px_-8px_rgba(20,20,20,0.45)] transition-[background-color,opacity,translate] duration-200 hover:bg-[#0f7a4b] sm:right-6 sm:bottom-6 ${
         visible ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"
       }`}
     >

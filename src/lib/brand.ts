@@ -4,24 +4,29 @@ import { join } from "node:path";
 import { Binary } from "mongodb";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, hasDatabase } from "./mongodb";
+import { getObject, hasR2 } from "./r2";
+import logoLightImage from "@/assets/brand/logo-light.png";
+import logoImage from "@/assets/brand/logo.png";
+import markImage from "@/assets/brand/mark.png";
 
 export const BRAND_TAG = "brand";
 
+// Built-in images, sized for display (about 3x their on-screen height).
+// Imported so they're served as static, fingerprinted files from the CDN
+// with no server work. Uploads in the admin replace them.
 export const brandAssets = {
-  logo: { title: "Logo", hint: "Shown in the header and admin, on white.", file: "logo.png", width: 690, height: 159 },
+  logo: { title: "Logo", hint: "Shown in the header and admin, on white.", file: "logo.png", image: logoImage },
   logoLight: {
     title: "Logo for dark backgrounds",
     hint: "Shown in the footer and share images. Use light text.",
     file: "logo-light.png",
-    width: 690,
-    height: 159,
+    image: logoLightImage,
   },
   favicon: {
     title: "Favicon",
     hint: "The browser tab and phone home-screen icon. A square image works best.",
     file: "mark.png",
-    width: 186,
-    height: 145,
+    image: markImage,
   },
 } as const;
 
@@ -31,9 +36,12 @@ export type Brand = Record<BrandAssetName, BrandImage>;
 
 export const MAX_BYTES = 900 * 1024;
 
+// The image itself is in R2 under `key`; MongoDB keeps which file is current
+// and its size. Older uploads kept the bytes in `data`.
 type AssetDoc = {
   _id: BrandAssetName;
-  data: Binary;
+  key?: string;
+  data?: Binary;
   contentType: string;
   width: number;
   height: number;
@@ -57,7 +65,7 @@ export async function getBrand(): Promise<Brand> {
   const brand = Object.fromEntries(
     (Object.keys(brandAssets) as BrandAssetName[]).map((name) => {
       const a = brandAssets[name];
-      return [name, { src: `/brand/${name}`, width: a.width, height: a.height, custom: false }];
+      return [name, { src: a.image.src, width: a.image.width, height: a.image.height, custom: false }];
     }),
   ) as Brand;
 
@@ -91,7 +99,12 @@ export async function getAssetBytes(name: BrandAssetName): Promise<{ body: Uint8
   if (hasDatabase()) {
     try {
       const doc = await (await assetsCollection()).findOne({ _id: name });
-      if (doc) return { body: new Uint8Array(doc.data.buffer), contentType: doc.contentType };
+      if (doc?.key && hasR2()) {
+        const obj = await getObject(doc.key);
+        if (obj) return { body: obj.body, contentType: doc.contentType };
+      } else if (doc?.data) {
+        return { body: new Uint8Array(doc.data.buffer), contentType: doc.contentType };
+      }
     } catch (err) {
       console.error(`Couldn't load ${name} from MongoDB; using the default.`, err);
     }

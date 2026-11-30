@@ -7,7 +7,7 @@ import { useMoney } from "./CurrencyProvider";
 import { whatsappHref } from "./Money";
 
 const field =
-  "w-full rounded-xl border-2 border-ink/10 bg-white px-4 py-3 text-base text-ink placeholder:text-muted/80 focus:border-bead-blue focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-bead-blue";
+  "w-full rounded-xl border-2 border-ink/10 bg-white px-4 py-3 text-base text-ink placeholder:text-muted/80 focus:border-wine focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wine";
 
 export function QuoteForm({
   copy,
@@ -123,7 +123,7 @@ export function QuoteForm({
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-full bg-bead-red px-7 py-3.5 font-semibold text-white transition-colors duration-150 hover:bg-bead-red-deep"
+          className="inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 font-semibold text-white transition-colors duration-150 hover:bg-brand-deep"
         >
           <MessageCircle aria-hidden className="size-5" />
           {copy.submit}

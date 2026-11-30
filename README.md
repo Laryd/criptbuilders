@@ -37,8 +37,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Content admin
 
-Every section of the site is editable at `/admin`. Copy `.env.example` to `.env.local` and set `MONGODB_URI` and `ADMIN_PASSWORD`.
+Every section of the site is editable at `/admin`. Copy `.env.example` to `.env.local`, set `MONGODB_URI`, `ADMIN_SESSION_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then run `npm run seed:admin` to create the admin account (run it again to change the password). Accounts live in the `users` collection with scrypt-hashed passwords.
 Saved sections live in the `sections` collection; unsaved ones use the defaults in `src/content/site.ts`.
+Uploaded images (logo, favicon, portfolio screenshots) are stored in Cloudflare R2: set the `R2_*` variables from `.env.example`. The bucket can stay private; the site serves images from `/brand` and `/media`.
 
 ## Prices and currency
 

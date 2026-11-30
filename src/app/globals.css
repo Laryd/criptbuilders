@@ -7,12 +7,15 @@
   --color-ink-2: #262626;
   --color-muted: #555a64;
   --color-night-text: #b9bcc4;
-  --color-bead-red: #d7262e;
-  --color-bead-red-deep: #b51d24;
-  --color-bead-blue: #1f4fb8;
-  --color-bead-orange: #f2842b;
-  --color-bead-green: #14915a;
-  --color-bead-yellow: #f5c400;
+  /* Taken from the logo: maroon, gold and near-black. */
+  --color-brand: #9e3635;
+  --color-brand-deep: #7d2726;
+  --color-gold: #ffcc00;
+  --color-wine: #5c1d24;
+  --color-amber: #e39b1b;
+  --color-clay: #b4523c;
+  /* WhatsApp buttons keep WhatsApp's own green so people recognise them. */
+  --color-whatsapp: #14915a;
 
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
@@ -33,18 +36,18 @@
   }
 
   ::selection {
-    background: var(--color-bead-yellow);
+    background: var(--color-gold);
     color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-bead-blue);
+    outline: 3px solid var(--color-wine);
     outline-offset: 3px;
     border-radius: 6px;
   }
 
   .on-dark :focus-visible {
-    outline-color: var(--color-bead-yellow);
+    outline-color: var(--color-gold);
   }
 
   a {
@@ -55,7 +58,7 @@
   input,
   select,
   textarea {
-    caret-color: var(--color-bead-red);
+    caret-color: var(--color-brand);
   }
 
   h1,

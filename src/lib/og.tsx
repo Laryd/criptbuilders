@@ -58,7 +58,7 @@ export async function renderOg({ title, sub, mosaicId, tag }: { title: string; s
               <div
                 style={{
                   display: "flex",
-                  background: "#f5c400",
+                  background: "#ffcc00",
                   color: "#141414",
                   fontSize: 26,
                   padding: "10px 24px",
