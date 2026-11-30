@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
 const COOKIE = "cb_admin";
@@ -61,6 +62,8 @@ export async function isAdmin() {
   if (!key || !token) return false;
   const [expires, signature] = token.split(".");
   if (!expires || !signature || !safeEqual(signature, sign(expires, key))) return false;
+  // Reading the clock needs a request; connection() marks this as request-time work.
+  await connection();
   return Number(expires) * 1000 > Date.now();
 }
 

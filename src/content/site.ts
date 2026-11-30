@@ -580,6 +580,18 @@ export const commitments = [
   },
 ];
 
+export type PortfolioItem = {
+  title: string;
+  category: string; // used for the filter buttons, e.g. "Website"
+  description: string;
+  image: string; // uploaded in the admin, or an image address
+  link: string; // live demo or site, leave empty if none
+};
+
+// Samples, demos and designs for the Portfolio section on the home page.
+// The section and its menu link appear once there is at least one item.
+export const portfolio: PortfolioItem[] = [];
+
 export type Project = {
   slug: string;
   name: string;
@@ -769,6 +781,7 @@ export const currency = {
 export const nav = {
   links: [
     { href: "/#services", label: "Services" },
+    { href: "/#portfolio", label: "Portfolio" },
     { href: "/#work", label: "Work" },
     { href: "/#prices", label: "Prices" },
     { href: "/#process", label: "Process" },
@@ -805,6 +818,12 @@ export const home = {
     pageLink: "{label}: what's included",
   },
   audiences: { title: "Who we build for" },
+  portfolio: {
+    title: "Portfolio",
+    intro: "Samples of websites, systems and designs we've made. Open the live ones and try them.",
+    allLabel: "All",
+    viewLabel: "View live",
+  },
   work: {
     title: "Recent work",
     intro: "A few of the websites and systems we have built, and what changed for the client.",
@@ -896,6 +915,7 @@ export const defaults = {
   services,
   audiences,
   commitments,
+  portfolio,
   projects,
   process,
   stack,
@@ -919,6 +939,10 @@ export const sectionInfo: Record<SectionKey, { title: string; hint: string }> = 
   services: { title: "What we build", hint: "The service groups listed on the home page." },
   audiences: { title: "Who we build for", hint: "The audiences band on the home page." },
   commitments: { title: "Commitments", hint: "What every client can count on." },
+  portfolio: {
+    title: "Portfolio",
+    hint: "Samples shown in the Portfolio section on the home page. Upload a screenshot for each. The section and its menu link appear once there's at least one item.",
+  },
   projects: {
     title: "Work and case studies",
     hint: "Projects on the home page and their case study pages. The Work section and menu link appear once a project isn't marked as an example.",
@@ -937,6 +961,7 @@ export const sectionInfo: Record<SectionKey, { title: string; hint: string }> = 
 // Shapes for new list items where the defaults have none to copy from.
 // Paths use * for any list position.
 export const itemTemplates: Record<string, unknown> = {
+  portfolio: { title: "", category: "Website", description: "", image: "", link: "" },
   "projects.*.images": { src: "", alt: "", width: 1200, height: 800 },
   "projectTypes.*.localPrices": { currency: "USD", countries: "", amount: 0 },
   "services.*.pages": "",

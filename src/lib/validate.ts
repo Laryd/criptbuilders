@@ -53,6 +53,16 @@ export function validateSection<K extends SectionKey>(key: K, value: Content[K])
       const dup = duplicates(projects.map((p) => p.slug));
       return dup.length ? `Two projects share the slug "${dup[0]}"` : null;
     }
+    case "portfolio": {
+      const items = value as Content["portfolio"];
+      for (const [i, item] of items.entries()) {
+        const name = item.title.trim() || `Item ${i + 1}`;
+        if (!item.title.trim()) return `${name}: add a title`;
+        if (item.link && !/^https?:\/\//.test(item.link)) return `${name}: link must start with https://`;
+        if (item.image && !/^(\/|https?:\/\/)/.test(item.image)) return `${name}: image must be uploaded, or an address starting with / or https://`;
+      }
+      return null;
+    }
     case "currency": {
       const c = value as Content["currency"];
       const bad = [...c.offered, c.fallback].find((code) => !currencyCode.test(code));

@@ -1,6 +1,6 @@
 "use server";
 
-import { Binary } from "mongodb";
+import { Binary, ObjectId } from "mongodb";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { defaults, type SectionKey } from "@/content/site";
@@ -8,6 +8,7 @@ import { assetsCollection, BRAND_TAG, isBrandAsset, MAX_BYTES, sniffImageType } 
 import { checkPassword, endSession, requireAdmin, startSession } from "@/lib/auth";
 import { conform, ConformError } from "@/lib/conform";
 import { CONTENT_TAG } from "@/lib/content";
+import { MEDIA_MAX_BYTES, mediaCollection, sniffMediaType } from "@/lib/media";
 import { hasDatabase, sectionsCollection } from "@/lib/mongodb";
 import { validateSection } from "@/lib/validate";
 
@@ -101,6 +102,36 @@ export async function uploadBrandAsset(name: string, formData: FormData): Promis
     );
     updateTag(BRAND_TAG);
     return { ok: true, savedAt: savedAt.toISOString() };
+  } catch (err) {
+    console.error("Saving image failed", err);
+    return { ok: false, error: "The database didn't accept the image. Try again." };
+  }
+}
+
+export type MediaResult = { ok: true; url: string; width: number; height: number } | { ok: false; error: string };
+
+// Images for portfolio items and case studies. Returns the new image address.
+export async function uploadMedia(formData: FormData): Promise<MediaResult> {
+  await requireAdmin();
+  if (!hasDatabase()) return { ok: false, error: "MONGODB_URI isn't set, so images can't be saved." };
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose an image first." };
+  if (file.size > MEDIA_MAX_BYTES) return { ok: false, error: "That image is too large. Try a smaller one." };
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const contentType = sniffMediaType(bytes);
+  if (!contentType) return { ok: false, error: "Upload a PNG, JPEG or WebP image." };
+
+  const width = Math.round(Number(formData.get("width")));
+  const height = Math.round(Number(formData.get("height")));
+  if (!(width > 0 && width <= 6000 && height > 0 && height <= 6000))
+    return { ok: false, error: "Couldn't read the image size. Try another file." };
+
+  try {
+    const _id = new ObjectId();
+    await (await mediaCollection()).insertOne({ _id, data: new Binary(bytes), contentType, width, height, createdAt: new Date() });
+    return { ok: true, url: `/media/${_id.toHexString()}`, width, height };
   } catch (err) {
     console.error("Saving image failed", err);
     return { ok: false, error: "The database didn't accept the image. Try again." };

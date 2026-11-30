@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Copy, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Plus, RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import { itemTemplates } from "@/content/site";
 import { itemTemplateFor } from "@/lib/conform";
-import { resetSection, saveSection } from "../actions";
+import { resetSection, saveSection, uploadMedia } from "../actions";
+import { prepareImage } from "../image";
 
 type Json = string | number | boolean | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };
@@ -29,8 +30,106 @@ const HINTS: Record<string, string> = {
   url: "The full web address of the site, e.g. https://criptbuilders.co.ke.",
   min: "In KES. 0 means no lower limit.",
   max: "In KES. 0 means no upper limit.",
-  images: "Screenshots, e.g. /work/school-1.png. The first one is the cover.",
+  images: "Screenshots. Upload them, or use an address like /work/school-1.png. The first one is the cover.",
+  image: "Upload a screenshot, or paste an image address.",
+  category: "Groups samples under filter buttons, e.g. Website, School system, Mobile app.",
+  link: "Live demo or site, starting with https://. Leave empty if there isn't one.",
 };
+
+// Text fields that hold an image address get an upload button.
+const IMAGE_KEYS = new Set(["image", "src", "photo"]);
+const MEDIA_MAX_BYTES = 900 * 1024;
+
+type Uploaded = { url: string; width: number; height: number };
+
+function ImageField({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+  onUpload,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  value: string;
+  onChange: (v: string) => void;
+  onUpload: (img: Uploaded) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function upload(file: File) {
+    setBusy(true);
+    setError(null);
+    try {
+      let prepared;
+      try {
+        prepared = await prepareImage(file, MEDIA_MAX_BYTES);
+      } catch (err) {
+        setError(
+          err instanceof Error && err.message === "too-big"
+            ? "That image is too large even after resizing. Try a smaller one."
+            : "That file isn't an image the browser can read.",
+        );
+        return;
+      }
+      const data = new FormData();
+      data.set("file", prepared.blob, file.name);
+      data.set("width", String(prepared.width));
+      data.set("height", String(prepared.height));
+      const res = await uploadMedia(data);
+      if (res.ok) onUpload(res);
+      else setError(res.error);
+    } catch {
+      setError("The upload didn't go through. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-1.5">
+      <label htmlFor={id} className="font-semibold">
+        {label}
+      </label>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {value && (
+          // eslint-disable-next-line @next/next/no-img-element -- preview of the chosen image
+          <img src={value} alt="" className="size-12 shrink-0 rounded-lg bg-mist object-cover" />
+        )}
+        <input id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${input} min-w-0 flex-1 basis-48`} />
+        <label
+          className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-semibold hover:border-ink ${
+            busy ? "pointer-events-none opacity-50" : ""
+          }`}
+        >
+          <Upload aria-hidden className="size-4" />
+          {busy ? "Uploading…" : "Upload"}
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void upload(file);
+            }}
+          />
+        </label>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-[#b42318]">
+          {error}
+        </p>
+      ) : (
+        hint && <p className="text-sm text-muted">{hint}</p>
+      )}
+    </div>
+  );
+}
 
 function humanize(key: string) {
   const words = key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ").toLowerCase();
@@ -81,12 +180,14 @@ function Field({
   template,
   path,
   onChange,
+  onImage,
 }: {
   name: string;
   value: Json;
   template: unknown;
   path: (string | number)[];
   onChange: (v: Json) => void;
+  onImage?: (img: Uploaded) => void;
 }) {
   const id = `f-${path.join("-")}`;
   const label = humanize(name);
@@ -120,6 +221,19 @@ function Field({
         />
         {hint && <p className="text-sm text-muted">{hint}</p>}
       </div>
+    );
+  }
+
+  if (typeof template === "string" && IMAGE_KEYS.has(name)) {
+    return (
+      <ImageField
+        id={id}
+        label={label}
+        hint={hint}
+        value={String(value)}
+        onChange={onChange}
+        onUpload={(img) => (onImage ? onImage(img) : onChange(img.url))}
+      />
     );
   }
 
@@ -177,6 +291,16 @@ function ObjectFields({
           template={template[key]}
           path={[...path, key]}
           onChange={(v) => onChange({ ...value, [key]: v })}
+          // An upload also fills in the image's width and height when the item has them.
+          onImage={(img) =>
+            onChange({
+              ...value,
+              [key]: img.url,
+              ...(typeof template.width === "number" && typeof template.height === "number"
+                ? { width: img.width, height: img.height }
+                : {}),
+            })
+          }
         />
       ))}
     </>

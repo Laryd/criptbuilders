@@ -5,22 +5,7 @@ import { useRouter } from "next/navigation";
 import { RotateCcw, Upload } from "lucide-react";
 import type { BrandImage } from "@/lib/brand";
 import { resetBrandAsset, uploadBrandAsset } from "../actions";
-
-function imageSize(file: File) {
-  return new Promise<{ width: number; height: number }>((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
-      URL.revokeObjectURL(url);
-    };
-    img.onerror = () => {
-      reject(new Error("unreadable"));
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
-  });
-}
+import { imageSize } from "../image";
 
 export function BrandUpload({
   name,

@@ -12,10 +12,12 @@ import { WhatsAppFloat } from "./WhatsAppFloat";
 export async function SiteChrome({ children }: { children: ReactNode }) {
   const [content, rates, brand] = await Promise.all([getContent(), getRates(), getBrand()]);
   const { site, currency, projectTypes } = content;
-  // The Work section only shows once there's a real project, so its link
-  // would go nowhere until then.
-  const hasWork = content.projects.some((p) => !p.example);
-  const nav = { ...content.nav, links: content.nav.links.filter((l) => hasWork || l.href !== "/#work") };
+  // The Work and Portfolio sections only show once they have entries, so
+  // their links would go nowhere until then.
+  const hidden = new Set<string>();
+  if (!content.projects.some((p) => !p.example)) hidden.add("/#work");
+  if (content.portfolio.length === 0) hidden.add("/#portfolio");
+  const nav = { ...content.nav, links: content.nav.links.filter((l) => !hidden.has(l.href)) };
 
   return (
     <CurrencyProvider rates={rates} book={priceBookFrom(projectTypes)} settings={currency}>

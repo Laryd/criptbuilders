@@ -5,6 +5,7 @@ import { BeadString } from "@/components/BeadString";
 import { HeroBuilder } from "@/components/HeroBuilder";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd } from "@/components/JsonLd";
+import { PortfolioGrid } from "@/components/PortfolioGrid";
 import { Mosaic } from "@/components/Mosaic";
 import { CurrencyNote, Price, WhatsAppLink } from "@/components/Money";
 import { QuoteForm } from "@/components/QuoteForm";
@@ -18,7 +19,7 @@ const serviceColors = ["#d7262e", "#1f4fb8", "#f2842b", "#14915a", "#f5c400", "#
 
 export default async function Home() {
   const content = await getContent();
-  const { home, site, services, audiences, projects, commitments, projectTypes, payments, process, stack, faqs, budgets } =
+  const { home, site, services, audiences, projects, portfolio, commitments, projectTypes, payments, process, stack, faqs, budgets } =
     content;
   const realProjects = projects.filter((p) => !p.example);
 
@@ -118,6 +119,21 @@ export default async function Home() {
             </ul>
           </div>
         </section>
+
+        {/* Portfolio: only shown once there is at least one sample */}
+        {portfolio.length > 0 && (
+          <section id="portfolio" aria-labelledby="portfolio-title" className="pt-20 lg:pt-28">
+            <div className={container}>
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <h2 id="portfolio-title" className={sectionHeading}>
+                  {home.portfolio.title}
+                </h2>
+                <p className="max-w-[26rem] text-lg leading-relaxed text-muted">{home.portfolio.intro}</p>
+              </div>
+              <PortfolioGrid items={portfolio} allLabel={home.portfolio.allLabel} viewLabel={home.portfolio.viewLabel} />
+            </div>
+          </section>
+        )}
 
         {/* Work: only shown once there is at least one real project */}
         {realProjects.length > 0 && (
