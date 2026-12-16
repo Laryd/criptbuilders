@@ -2,13 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { BeadString } from "@/components/BeadString";
+import { CtaBand } from "@/components/CtaBand";
+import { EstimateQuiz } from "@/components/EstimateQuiz";
+import { Eyebrow } from "@/components/Eyebrow";
+import { TechMarquee } from "@/components/TechMarquee";
 import { HeroBuilder } from "@/components/HeroBuilder";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd } from "@/components/JsonLd";
 import { PortfolioGrid } from "@/components/PortfolioGrid";
 import { Mosaic } from "@/components/Mosaic";
 import { CurrencyNote, Price, WhatsAppLink } from "@/components/Money";
-import { QuoteForm } from "@/components/QuoteForm";
 import { fill } from "@/content/site";
 import { findProjectType, getContent } from "@/lib/content";
 import { businessSchema, faqSchema } from "@/lib/schema";
@@ -16,10 +19,13 @@ import { container, sectionHeading } from "@/lib/ui";
 
 const audienceColors = ["#9e3635", "#e39b1b", "#ffcc00", "#b4523c", "#5c1d24"];
 const serviceColors = ["#9e3635", "#5c1d24", "#e39b1b", "#b4523c", "#ffcc00", "#141414"];
+// Light beads carry dark numbers.
+const lightBeads = new Set(["#e39b1b", "#ffcc00"]);
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export default async function Home() {
   const content = await getContent();
-  const { home, site, services, audiences, projects, portfolio, commitments, projectTypes, payments, process, stack, faqs, budgets } =
+  const { home, nav, site, services, audiences, projects, portfolio, commitments, projectTypes, payments, process, stack, faqs, budgets } =
     content;
   const realProjects = projects.filter((p) => !p.example);
 
@@ -36,71 +42,84 @@ export default async function Home() {
           </HeroBuilder>
         </section>
 
-        <div className={container}>
-          <BeadString count={96} />
-        </div>
+        <TechMarquee label={home.stackLabel} items={stack} />
 
         {/* Services */}
         <section id="services" aria-labelledby="services-title" className="py-20 lg:py-28">
-          <div className={`${container} grid gap-12 lg:grid-cols-12`}>
-            <div className="lg:col-span-4">
-              <div className="lg:sticky lg:top-28">
+          <div className={container}>
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <Eyebrow>{home.services.eyebrow}</Eyebrow>
                 <h2 id="services-title" className={sectionHeading}>
                   {home.services.title}
                 </h2>
-                <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-muted">{home.services.intro}</p>
               </div>
+              <p className="max-w-[26rem] text-lg leading-relaxed text-muted">{home.services.intro}</p>
             </div>
 
-            <div className="lg:col-span-8">
-              {services.map((s, i) => (
-                <article
-                  key={s.title}
-                  className="grid gap-4 border-t-2 border-ink/10 py-6 first:border-t-0 first:pt-0 sm:grid-cols-[3.25rem_1fr] sm:py-9"
-                >
-                  <span
-                    aria-hidden
-                    className="mt-1 hidden size-9 rounded-full sm:block"
-                    style={{ background: serviceColors[i % serviceColors.length] }}
-                  />
-                  <div>
-                    <h3 className="text-[1.75rem] leading-tight font-bold tracking-tight">{s.title}</h3>
-                    <p className="mt-2 max-w-[38rem] text-lg leading-relaxed text-muted">{s.summary}</p>
-                    <ul className="mt-5 hidden flex-wrap gap-2 sm:flex">
+            <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {services.map((s, i) => {
+                const color = serviceColors[i % serviceColors.length];
+                return (
+                  <li key={s.title} className="flex flex-col rounded-[24px] bg-mist p-7 sm:p-8">
+                    <span
+                      aria-hidden
+                      className={`headline grid size-12 place-items-center rounded-full text-lg ${
+                        lightBeads.has(color) ? "text-ink" : "text-white"
+                      }`}
+                      style={{ background: color }}
+                    >
+                      {pad(i + 1)}
+                    </span>
+                    <h3 className="mt-6 text-[1.6rem] leading-tight font-bold tracking-tight">{s.title}</h3>
+                    <p className="mt-2 leading-relaxed text-muted">{s.summary}</p>
+                    <ul className="mt-5 flex flex-wrap gap-2">
                       {s.items.map((item) => (
-                        <li key={item} className="rounded-full bg-mist px-3.5 py-1.5 text-[0.95rem] font-medium">
+                        <li key={item} className="rounded-full bg-white px-3 py-1 text-[0.9rem] font-medium">
                           {item}
                         </li>
                       ))}
                     </ul>
-                    {s.pages.length > 0 && (
-                      <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-                        {s.pages.map((id) => {
+                    <ul className="mt-auto grid gap-2 pt-7">
+                      {s.pages.length > 0 ? (
+                        s.pages.map((id) => {
                           const pt = findProjectType(content, id);
                           return pt ? (
                             <li key={id}>
                               <Link
                                 href={`/services/${id}`}
-                                className="inline-flex items-center gap-1.5 font-semibold underline decoration-ink/25 hover:decoration-ink"
+                                className="group font-semibold underline decoration-ink/25 hover:decoration-ink"
                               >
                                 {fill(home.services.pageLink, pt.label)}
-                                <ArrowRight aria-hidden className="size-4" />
+                                <ArrowRight aria-hidden className="ml-1.5 inline size-4 align-[-3px] transition-transform duration-200 group-hover:translate-x-1" />
                               </Link>
                             </li>
                           ) : null;
-                        })}
-                      </ul>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+                        })
+                      ) : (
+                        <li>
+                          <a
+                            href="#contact"
+                            className="group font-semibold underline decoration-ink/25 hover:decoration-ink"
+                          >
+                            {home.services.askLink}
+                            <span className="sr-only">: {s.title}</span>
+                            <ArrowRight aria-hidden className="ml-1.5 inline size-4 align-[-3px] transition-transform duration-200 group-hover:translate-x-1" />
+                          </a>
+                        </li>
+                      )}
+                    </ul>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </section>
 
         {/* Audiences */}
         <section aria-labelledby="audiences-title" className="bg-wine py-20 text-white lg:py-24">
           <div className={`${container} on-dark`}>
+            <Eyebrow color="#ffcc00">{home.audiences.eyebrow}</Eyebrow>
             <h2 id="audiences-title" className={sectionHeading}>
               {home.audiences.title}
             </h2>
@@ -125,9 +144,12 @@ export default async function Home() {
           <section id="portfolio" aria-labelledby="portfolio-title" className="pt-20 lg:pt-28">
             <div className={container}>
               <div className="flex flex-wrap items-end justify-between gap-6">
-                <h2 id="portfolio-title" className={sectionHeading}>
-                  {home.portfolio.title}
-                </h2>
+                <div>
+                  <Eyebrow>{home.portfolio.eyebrow}</Eyebrow>
+                  <h2 id="portfolio-title" className={sectionHeading}>
+                    {home.portfolio.title}
+                  </h2>
+                </div>
                 <p className="max-w-[26rem] text-lg leading-relaxed text-muted">{home.portfolio.intro}</p>
               </div>
               <PortfolioGrid items={portfolio} allLabel={home.portfolio.allLabel} viewLabel={home.portfolio.viewLabel} />
@@ -140,9 +162,12 @@ export default async function Home() {
         <section id="work" aria-labelledby="work-title" className="pt-20 lg:pt-28">
           <div className={container}>
             <div className="flex flex-wrap items-end justify-between gap-6">
-              <h2 id="work-title" className={sectionHeading}>
-                {home.work.title}
-              </h2>
+              <div>
+                <Eyebrow>{home.work.eyebrow}</Eyebrow>
+                <h2 id="work-title" className={sectionHeading}>
+                  {home.work.title}
+                </h2>
+              </div>
               <p className="max-w-[26rem] text-lg leading-relaxed text-muted">{home.work.intro}</p>
             </div>
 
@@ -198,6 +223,7 @@ export default async function Home() {
         <section aria-labelledby="commit-title" className="py-20 lg:py-28">
           <div className={`${container} grid gap-12 lg:grid-cols-12`}>
             <div className="lg:col-span-4">
+              <Eyebrow color="#14915a">{home.commitments.eyebrow}</Eyebrow>
               <h2 id="commit-title" className={sectionHeading}>
                 {home.commitments.title}
               </h2>
@@ -225,6 +251,7 @@ export default async function Home() {
             <div className="rounded-[28px] bg-brand px-6 py-12 text-white sm:px-10 lg:px-14 lg:py-16">
               <div className="on-dark grid gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-4">
+                  <Eyebrow color="#ffcc00">{home.prices.eyebrow}</Eyebrow>
                   <h2 id="prices-title" className={sectionHeading}>
                     {home.prices.title}
                   </h2>
@@ -272,6 +299,7 @@ export default async function Home() {
         {/* Process */}
         <section id="process" aria-labelledby="process-title" className="bg-ink py-20 text-white lg:py-28">
           <div className={`${container} on-dark`}>
+            <Eyebrow color="#ffcc00">{home.process.eyebrow}</Eyebrow>
             <h2 id="process-title" className={sectionHeading}>
               {home.process.title}
             </h2>
@@ -295,39 +323,15 @@ export default async function Home() {
               ))}
             </ol>
 
-            <div className="mt-20 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/15 pt-8">
-              <h3 className="mr-4 text-lg font-bold">{home.process.stackTitle}</h3>
-              <ul className="flex flex-wrap gap-2">
-                {stack.map((t) => (
-                  <li key={t} className="rounded-full border border-white/20 px-3.5 py-1.5 text-sm text-night-text">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section id="faq" aria-labelledby="faq-title" className="py-20 lg:py-28">
-          <div className={`${container} grid gap-10 lg:grid-cols-12`}>
-            <div className="lg:col-span-4">
-              <h2 id="faq-title" className={sectionHeading}>
-                {home.faq.title}
-              </h2>
-            </div>
-            <div className="lg:col-span-8">
-              <FaqList items={faqs} />
-            </div>
           </div>
         </section>
 
         {/* Contact */}
-        <section id="contact" aria-labelledby="contact-title" className="pb-20 lg:pb-28">
+        <section id="contact" aria-labelledby="contact-title" className="py-20 lg:py-28">
           <div className={container}>
-            <BeadString count={96} className="mb-20" />
             <div className="grid gap-12 lg:grid-cols-12">
               <div className="lg:col-span-5">
+                <Eyebrow>{home.contact.eyebrow}</Eyebrow>
                 <h2 id="contact-title" className={sectionHeading}>
                   {home.contact.title}
                 </h2>
@@ -361,10 +365,10 @@ export default async function Home() {
                   </li>
                 </ul>
               </div>
-              <div className="rounded-[28px] bg-mist p-6 sm:p-10 lg:col-span-7">
-                <QuoteForm
+              <div className="rounded-[28px] bg-mist p-6 sm:p-10 lg:col-span-7 lg:flex lg:min-h-[36rem] lg:flex-col">
+                <EstimateQuiz
                   copy={home.form}
-                  projectLabels={projectTypes.map((p) => p.label)}
+                  projectTypes={projectTypes}
                   budgets={budgets}
                   siteName={site.name}
                   whatsapp={site.contact.whatsapp}
@@ -373,6 +377,34 @@ export default async function Home() {
             </div>
           </div>
         </section>
+        {/* FAQ */}
+        <section id="faq" aria-labelledby="faq-title" className="pb-20 lg:pb-28">
+          <div className={`${container} grid gap-10 lg:grid-cols-12`}>
+            <div className="lg:col-span-4">
+              <Eyebrow>{home.faq.eyebrow}</Eyebrow>
+              <h2 id="faq-title" className={sectionHeading}>
+                {home.faq.title}
+              </h2>
+            </div>
+            <div className="lg:col-span-8">
+              <FaqList items={faqs} />
+            </div>
+          </div>
+        </section>
+
+        <div className={`${container} pb-20 lg:pb-28`}>
+          <BeadString count={96} />
+        </div>
+
+        {/* Closing call to action */}
+        <CtaBand
+          title={home.finalCta.title}
+          body={home.finalCta.body}
+          message={nav.greeting}
+          whatsapp={site.contact.whatsapp}
+          ctaLabel={home.finalCta.whatsapp}
+          quoteLabel={home.finalCta.quote}
+        />
     </>
   );
 }

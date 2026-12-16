@@ -31,7 +31,11 @@ Bead colours appear as whole fields (blue band, red price band) or as beads (dot
 - Focus: a 3px blue outline, or yellow on dark panels (`.on-dark`).
 - **Commitment ticks**: a green bead with a white check marks each promise in "What you can count on"; green means "included".
 - **Mosaic** (`components/Mosaic.tsx`): the 12 x 12 bead picture, reused on service pages, work cards, case-study covers (when no screenshot exists), the 404 page and the share images.
-- **CtaBand**: the closing red panel on inner pages, with a yellow WhatsApp pill and a white outline quote pill.
+- **CtaBand**: the closing red panel on inner pages and at the end of the home page, with a yellow WhatsApp pill and a white outline quote pill.
+- **Eyebrow** (`components/Eyebrow.tsx`): a bead and a short uppercase label above each home section heading.
+- **TechMarquee**: the tools list as a looping strip of pills under the hero; it pauses on hover and wraps, without motion, under reduced motion.
+- **Service cards**: numbered beads (01, 02…) on mist panels, three across on desktop, each ending in its service-page links.
+- **EstimateQuiz**: the five-step estimate (type, stage, features, budget, contact) in the contact section. The last step shows the picked type's starting price and timeline, then opens WhatsApp with every answer. The hero's "Get a quote" button starts it on the picked type.
 
 ## Pages
 
@@ -43,4 +47,4 @@ Bead colours appear as whole fields (blue band, red price band) or as beads (dot
 
 ## Motion
 
-There is one authored moment: the hero mosaic changes fill and radius with a diagonal stagger of (x + y) × 22ms, so the picture rebuilds bead by bead. The FAQ plus icon rotates on open. Reduced motion collapses both.
+There is one authored moment: the hero mosaic changes fill and radius with a diagonal stagger of (x + y) × 22ms, so the picture rebuilds bead by bead. The FAQ plus icon rotates on open, and the tools strip scrolls in a 40s loop. Reduced motion collapses all three.

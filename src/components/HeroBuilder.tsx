@@ -7,6 +7,7 @@ import { fill, type Content, type ProjectType } from "@/content/site";
 import { useMoney } from "./CurrencyProvider";
 import { Mosaic } from "./Mosaic";
 import { WhatsAppLink } from "./Money";
+import { PICK_EVENT } from "./EstimateQuiz";
 
 const PARAM = "project";
 const CHANGE_EVENT = "projectchange";
@@ -94,6 +95,7 @@ export function HeroBuilder({
         <div className="mt-10 flex flex-wrap gap-3">
           <a
             href="#contact"
+            onClick={() => window.dispatchEvent(new CustomEvent(PICK_EVENT, { detail: project.id }))}
             className="rounded-full bg-brand px-7 py-3.5 font-semibold text-white transition-colors duration-150 hover:bg-brand-deep"
           >
             {copy.primaryCta}

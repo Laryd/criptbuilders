@@ -91,9 +91,36 @@
   }
 }
 
+@layer components {
+  .marquee-track {
+    animation: marquee 40s linear infinite;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* Stop the tools strip and show it as a wrapped list. */
+  .marquee-track {
+    animation: none !important;
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .marquee-row {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+  }
+  .marquee-row[aria-hidden],
+  .marquee-fade {
+    display: none;
   }
   *,
   *::before,
